@@ -97,6 +97,7 @@ tr.bad td{background:var(--abg)}
 .gr{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--pbg);color:var(--p)}
 .gr.g2{background:var(--goldsoft);color:light-dark(#7a5510,#f0cf87)}.gr.g3{background:var(--ebg);color:var(--e)}.gr.g4{background:var(--abg);color:var(--a)}
 .acts{display:flex;gap:6px}
+.thu{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.thl{font-weight:600;margin-inline-end:4px}.tc{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:40px;min-width:48px;padding:4px 12px;cursor:pointer;font-weight:500}.tc.on{background:var(--gold);border-color:var(--gold);color:#1e1608;font-weight:700}
 .lnk{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;min-height:36px;padding:4px 6px;font-size:14px}
 .counts{display:flex;gap:6px;flex-wrap:wrap}
 .counts span{background:var(--card);border-radius:10px;padding:4px 10px;font-size:14px}
@@ -119,6 +120,11 @@ tr.bad td{background:var(--abg)}
 .brow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px}
 .track{height:10px;background:var(--bg);border-radius:6px;overflow:hidden}
 .track i{display:block;height:100%;background:var(--gold);border-radius:6px}
+.wkrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,90px);gap:8px;margin-top:8px}
+.wkp{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:var(--muted)}.wkp .track{flex:1}.wkp.ok{color:var(--p);font-weight:600}.wkp.ok .track i{background:var(--p)}
+.mywk{background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:16px;margin-bottom:16px}.mywk h2{margin:0 0 6px}.mywk .big{font-size:20px;font-weight:600;margin:6px 0}
+.rtab{width:100%;border-collapse:collapse;font-size:14px}.rtab th,.rtab td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:start}
+.chipl{display:flex;flex-wrap:wrap;gap:6px}.chipl span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px}.chipl .p{color:var(--p);border-color:var(--p)}.chipl .a{color:var(--a);border-color:var(--a)}.chipl .e{color:var(--e);border-color:var(--e)}
 .honor{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 .hb{background:var(--card);border-radius:18px;padding:14px}
 .hb h3{font-size:17px;margin-bottom:10px}
@@ -152,6 +158,9 @@ body.stu .chip[aria-pressed=true]{background:#14392f;border-color:#14392f;color:
 details.fs{background:var(--card);border-radius:14px;padding:4px 12px;margin-top:10px}
 details.fs summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
 details.fs .grid{padding-bottom:12px}
+.absb{font-size:13px;margin-inline-start:6px;color:var(--a)}
+.lamp{display:block;margin:0 auto;color:var(--ink,currentColor)}.lampc{text-align:center}.lampbox{text-align:center;margin-bottom:10px}.lampcap{font-weight:700;color:var(--gold);margin-top:4px}.pos .posbig{font-size:22px;font-weight:700;color:var(--gold);margin:6px 0}.posl{background:var(--card);border-radius:12px;padding:8px 12px}.indiv{margin-top:18px}.indiv>summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}#rWeak{gap:8px 14px}
+.thtab{width:100%;border-collapse:collapse;margin-top:6px}.thtab th,.thtab td{padding:4px 6px;border-bottom:1px solid var(--line,#ddd);text-align:start;font-size:14px}.thtab input{width:72px;min-height:40px;text-align:center}.thtab .nm{font-weight:600}.mtot{display:flex;gap:10px;flex-wrap:wrap}.mtot span{background:var(--card);border-radius:10px;padding:6px 10px}
 .ck{display:flex;gap:14px;flex-wrap:wrap;padding:6px 0}.ck label{display:flex;gap:6px;align-items:center;min-height:40px}.ck input{width:20px;min-height:20px}
 .ann{background:var(--goldsoft);border-radius:16px;padding:14px 16px;white-space:pre-line}
 .pre{white-space:pre-line}
@@ -203,8 +212,9 @@ details.fs .grid{padding-bottom:12px}
 <nav><div class="wrap" role="tablist" id="tabs">
  <button data-tab="att" role="tab">الحضور</button>
  <button data-tab="rec" role="tab">سجل العرض</button>
+ <button data-tab="wk" role="tab">هدف الأسبوع</button>
  <button data-tab="gr" role="tab">العلامات</button>
- <button data-tab="ev" role="tab">التقييم الشهري</button>
+ <button data-tab="ev" role="tab">التقرير الشهري</button>
  <button data-tab="hon" role="tab">لوحة الشرف</button>
  <button data-tab="st" role="tab">الطالبات</button>
  <button data-tab="pub" role="tab">صفحة الطالبات</button>
@@ -227,11 +237,17 @@ const GRADES=['ممتاز','جيد جدا','جيد','مقبول','يُعاد'];
 const TYPES=['حفظ جديد','مراجعة','تثبيت'];
 const RIW=['ورش (الأزرق)','ورش (الأصبهاني)','قالون'];
 const RECS=['تواصل على نفس الوتيرة','تحتاج مزيدا من المراجعة','تحتاج انضباطا أكثر في الحضور','تحتاج عناية بالتجويد','مؤهلة للانتقال إلى الإجازة','مؤهلة للعرض النهائي'];
-const ABS=3;
+const ABS=2;
 const pad=n=>String(n).padStart(2,'0');
 const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>dstr(new Date());
 const ymOf=s=>s.slice(0,7);
+/* الحصة كل خميس */
+const thursOf=ym=>{const y=+ym.slice(0,4),m=+ym.slice(5)-1,r=[];const d=new Date(y,m,1);while(d.getDay()!==4)d.setDate(d.getDate()+1);while(d.getMonth()===m){r.push(dstr(d));d.setDate(d.getDate()+7)}return r};
+const lastThu=()=>{const d=new Date();while(d.getDay()!==4)d.setDate(d.getDate()-1);return dstr(d)};
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return dstr(new Date(y,m-1,d+n))};
+const nextThu=()=>{const d=new Date();while(d.getDay()!==4)d.setDate(d.getDate()+1);return dstr(d)};
+const thuFor=ym=>{const t=today(),L=thursOf(ym),past=L.filter(x=>x<=t);return past.length?past[past.length-1]:L[0]};
 const ymLabel=ym=>MN[+ym.slice(5)-1]+' '+ym.slice(0,4);
 const shiftYm=(ym,n)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5)-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 const dayName=s=>{const [y,m,d]=s.split('-').map(Number);return DN[new Date(y,m-1,d).getDay()]};
@@ -243,7 +259,7 @@ const $=s=>document.querySelector(s);
 const main=$('#main');
 const LOGO_M='mishkat.jpg';
 
-const S={pubs:{ta:null,ij:null},legacy:null,pubDraft:{},members:[],email:'',role:'wait',students:[],att:{},rec:{},months:{},tab:'att',ym:ymOf(today()),date:today(),sec:'ta',recSid:'',evSid:'',editRec:null,loaded:{}};
+const S={pubs:{ta:null,ij:null},legacy:null,pubDraft:{},members:[],email:'',role:'wait',students:[],att:{},rec:{},months:{},tab:'att',ym:ymOf(lastThu()),date:lastThu(),wk:{},wd:nextThu(),grp:{},gd:lastThu(),indOpen:false,me:null,sec:'ta',recSid:'',evSid:'',editRec:null,loaded:{}};
 let db=null,mode='wait';
 
 /* ---------- saving ---------- */
@@ -276,6 +292,15 @@ function st(sid,ym){let p=0,a=0,e=0;
  const avg=vals.length?vals.reduce((x,y)=>x+y,0)/vals.length:null;
  const rate=p+a+e?p/(p+a+e)*100:null;
  return{p,a,e,n:r.length,pages,mis,avg,g,rate,r}}
+/* هدف الأسبوع: ما تعرضه الطالبة يوم الخميس d، والإنجاز من سجل العرض بين الخميس السابق وهذا الخميس */
+function wkProg(sid,d){const g=(S.wk[d]||{})[sid];if(!g||(!g.t&&!(+g.pg)))return null;const from=addDays(d,-6);let pages=0,n=0;
+ for(const ym of new Set([ymOf(from),ymOf(d)]))for(const x of (S.rec[ym]||[]))if(x.sid===sid&&x.date>=from&&x.date<=d){n++;pages+=+x.pages||0}
+ const pg=+g.pg||0;return{d,t:g.t||'',pg,pages,n,pct:pg?Math.min(100,Math.round(pages/pg*100)):null}}
+const wkDates=sid=>Object.keys(S.wk).filter(d=>{const g=(S.wk[d]||{})[sid];return g&&(g.t||+g.pg)}).sort();
+function wkCur(sid){const N=nextThu(),L=wkDates(sid),i=L.filter(d=>d<=N).length-1;if(i<0)return{cur:null,prev:null};
+ return{cur:wkProg(sid,L[i]),prev:i>0?wkProg(sid,L[i-1]):null}}
+const wkLine=w=>!w?'':(w.pg?`عرضت ${fmt(w.pages)} من ${fmt(w.pg)} أوجه · ${w.pct}%`:(w.n?`عرضت ${w.n} مرة هذا الأسبوع`:'لم تعرض بعد'));
+const wkBar=(w,id)=>`<div class="wkp${w&&w.pg&&w.pct>=100?' ok':''}"${id?` id="${id}"`:''}>${w&&w.pg?`<div class="track"><i style="width:${w.pct}%"></i></div>`:''}<span>${w?(w.pg&&w.pct>=100?'✓ ':'')+esc(wkLine(w)):'لا هدف بعد'}</span></div>`;
 function gradeCls(g){const i=GRADES.indexOf(g);return i<=0?'':' g'+Math.min(i+1,4)}
 function sugGrade(m){m=+m;return m<=0?GRADES[0]:m<=2?GRADES[1]:m<=4?GRADES[2]:m<=6?GRADES[3]:GRADES[4]}
 
@@ -304,9 +329,9 @@ function render(force){
  if(!vis().length&&S.tab!=='st'&&S.tab!=='pub'&&S.tab!=='acc'){
   h+=S.loaded.students||mode!=='db'?'<div class="empty"><h3>لا طالبات في قسم '+SEC[S.sec]+' بعد</h3><p class="note">أضف أسماء الطالبات مرة واحدة، ثم سجّل الحضور والعرض والعلامات كل يوم.</p><button class="btn gold" data-act="addSt">إضافة طالبة</button></div>':'<p class="note">جارٍ تحميل البيانات…</p>';
   main.innerHTML=h;return}
- h+=(({att:vAtt,rec:vRec,gr:vGr,ev:vEv,hon:vHon,st:vSt,pub:vPub,acc:vAcc})[S.tab]||vAtt)();
+ h+=(({att:vAtt,rec:vRec,wk:vWk,gr:vGr,ev:vEv,hon:vHon,st:vSt,pub:vPub,acc:vAcc})[S.tab]||vAtt)();
  main.innerHTML=h;
- if(S.tab==='rec')recFormInit();
+ if(S.tab==='rec'){recFormInit();if(S.sec==='ta')grpFormInit()}
 }
 function head(){
  $('#mLbl').textContent=ymLabel(S.ym);
@@ -323,29 +348,138 @@ const nameTag=s=>esc(s.name);
 function vAtt(){
  const day=S.att[S.date]||{},L=vis();let c={p:0,a:0,e:0,u:0};
  L.forEach(s=>{const v=day[s.id];c[v||'u']++});
- let h=`<div class="bar"><label class="f" style="flex:1 1 180px">تاريخ الحصة<input type="date" id="attDate" value="${S.date}"></label><div style="flex:1 1 160px"><div class="nm">${dayName(S.date)} ${dshort(S.date)}</div><button class="lnk" data-act="allP">تسجيل الكل حاضرات</button></div></div>
+ const TH=thursOf(S.ym);
+ let h=`<div class="thu" role="group" aria-label="حصص الخميس"><span class="thl">حصص الخميس – ${ymLabel(S.ym)}</span>${TH.map(d=>{const done=vis().some(s=>(S.att[d]||{})[s.id]);return`<button class="tc${d===S.date?' on':''}" data-act="thu" data-id="${d}" aria-pressed="${d===S.date}">${+d.slice(8)}${done?' ✓':''}</button>`}).join('')}</div>
+ <div class="bar"><label class="f" style="flex:1 1 180px">تاريخ الحصة (أو يوم آخر لحصة استثنائية)<input type="date" id="attDate" value="${S.date}"></label><div style="flex:1 1 160px"><div class="nm">${dayName(S.date)} ${dshort(S.date)}</div><button class="lnk" data-act="allP">تسجيل الكل حاضرات</button></div></div>
  <div class="sum"><span class="p">حاضرات ${c.p}</span><span class="a">غائبات ${c.a}</span><span class="e">معذورات ${c.e}</span><span>لم تُسجَّل ${c.u}</span></div><ul class="list">`;
  const ym=ymOf(S.date);
  for(const s of L){const v=day[s.id],x=st(s.id,ym);
-  h+=`<li class="item"><div class="nm">${nameTag(s)}${x.a>=ABS?`<span class="alert">${x.a} غيابات هذا الشهر</span>`:''}</div><div class="seg" data-sid="${esc(s.id)}"><button data-v="p" class="${v==='p'?'on':''}">حاضرة</button><button data-v="a" class="${v==='a'?'on':''}">غائبة</button><button data-v="e" class="${v==='e'?'on':''}">معذورة</button></div></li>`}
- h+=`</ul><h2>حصيلة ${ymLabel(S.ym)}</h2><p class="note">${daysIn(S.ym).length} حصة مسجلة. يظهر التنبيه عند ${ABS} غيابات أو أكثر في الشهر.</p>
+  h+=`<li class="item"><div class="nm">${nameTag(s)}${x.a>=ABS?`<span class="alert">${x.a} غيابات هذا الشهر</span>${absBtn(s)}`:''}</div><div class="seg" data-sid="${esc(s.id)}"><button data-v="p" class="${v==='p'?'on':''}">حاضرة</button><button data-v="a" class="${v==='a'?'on':''}">غائبة</button><button data-v="e" class="${v==='e'?'on':''}">معذورة</button></div></li>`}
+ h+=`</ul><h2>حصيلة ${ymLabel(S.ym)}</h2><p class="note">في هذا الشهر ${TH.length} أيام خميس، سُجّل الحضور في ${daysIn(S.ym).length} منها. يظهر التنبيه عند ${ABS} غيابات أو أكثر في الشهر.</p>
  <table class="stack"><thead><tr><th>الطالبة</th><th>حضور</th><th>غياب</th><th>عذر</th><th>النسبة</th></tr></thead><tbody>`;
- for(const s of L){const x=st(s.id,S.ym);h+=`<tr class="${x.a>=ABS?'bad':''}"><td>${esc(s.name)}</td><td class="num">${x.p}</td><td class="num">${x.a}</td><td class="num">${x.e}</td><td class="num">${x.rate==null?'—':Math.round(x.rate)+'%'}</td></tr>`}
+ for(const s of L){const x=st(s.id,S.ym);h+=`<tr class="${x.a>=ABS?'bad':''}"><td>${esc(s.name)}${x.a>=ABS?absBtn(s):''}</td><td class="num">${x.p}</td><td class="num">${x.a}</td><td class="num">${x.e}</td><td class="num">${x.rate==null?'—':Math.round(x.rate)+'%'}</td></tr>`}
  return h+'</tbody></table>'}
 
 /* recitation */
+const WEAK=['أحكام التجويد','المدود','الغنة والإخفاء','الوقف والابتداء','ضبط الحفظ والتردد','مخارج الحروف','أصول الرواية','المتشابهات'];
+/* أثمان القرآن الكريم (60 حزبا × 8 أثمان) برواية ورش، ترقيم المصحف المحمدي (المغرب). المصدر: nuralhifz-data لنور الدين الأحمدي، رخصة CC BY 4.0 */
+const QS='الفاتحة,البقرة,آل عمران,النساء,المائدة,الأنعام,الأعراف,الأنفال,التوبة,يونس,هود,يوسف,الرعد,إبراهيم,الحجر,النحل,الإسراء,الكهف,مريم,طه,الأنبياء,الحج,المؤمنون,النور,الفرقان,الشعراء,النمل,القصص,العنكبوت,الروم,لقمان,السجدة,الأحزاب,سبأ,فاطر,يس,الصافات,ص,الزمر,غافر,فصلت,الشورى,الزخرف,الدخان,الجاثية,الأحقاف,محمد,الفتح,الحجرات,ق,الذاريات,الطور,النجم,القمر,الرحمن,الواقعة,الحديد,المجادلة,الحشر,الممتحنة,الصف,الجمعة,المنافقون,التغابن,الطلاق,التحريم,الملك,القلم,الحاقة,المعارج,نوح,الجن,المزمل,المدثر,القيامة,الإنسان,المرسلات,النبأ,النازعات,عبس,التكوير,الانفطار,المطففين,الانشقاق,البروج,الطارق,الأعلى,الغاشية,الفجر,البلد,الشمس,الليل,الضحى,الشرح,التين,العلق,القدر,البينة,الزلزلة,العاديات,القارعة,التكاثر,العصر,الهمزة,الفيل,قريش,الماعون,الكوثر,الكافرون,النصر,المسد,الإخلاص,الفلق,الناس'.split(',');
+const QT='1,1,0,الحمد لله رب;2,16,0,مثلهم كمثل الذي;2,25,0,إن الله لا يستحي;2,33,0,وإذ قلنا للملائكة;2,41,0,ولا تلبسوا الحق;2,53,0,وإذ قال موسى;2,59,0,وإذ استسقى موسى;2,66,0,وإذ قال موسى;2,75,0,وإذا لقوا الذين;2,84,1,وإن ياتوكم أسارى;2,91,0,ولقد جاءكم موسى;2,100,0,ولما جاءهم رسول;2,105,0,ما ننسخ من آية;2,113,0,ومن أظلم ممن;2,123,0,وإذ ابتلى إبراهيم;2,132,0,أم كنتم شهداء;2,141,0,سيقول السفهاء من;2,147,0,ولكل وجهة هو;2,157,0,إن الصفا والمروة;2,165,0,إذ تبرأ الذين;2,176,0,ليس البر أن;2,184,0,شهر رمضان الذي;2,188,0,يسألونك عن الأهلة;2,195,1,فمن لم يجد فصيام;2,201,0,واذكروا الله في;2,211,0,كان الناس أمة;2,217,0,يسألونك عن الخمر;2,225,0,وإن عزموا الطلاق;2,231,0,والوالدات يرضعن أولادهن;2,233,1,ولا تعزموا عقدة;2,241,0,ألم تر إلى الذين;2,246,0,وقال لهم نبيأهم;2,251,0,تلك الرسل فضلنا;2,257,0,ألم تر إلى الذي;2,262,0,قول معروف ومغفرة;2,266,0,يا أيها الذين آمنوا;2,271,0,ليس عليك هداهم;2,279,0,وإن كان ذو عسرة;2,282,0,وإن كنتم على;3,5,0,إن الله لا يخفى;3,15,0,قل أونبئكم بخير;3,23,0,ألم تر إلى الذين;3,33,0,إن الله اصطفى;3,42,0,وإذ قالت الملائكة;3,51,0,فلما أحس عيسى;3,63,0,قل يا أهل الكتاب;3,74,0,ومن أهل الكتاب;3,80,1,قال آقررتم وأخذتم;3,91,0,لن تنالوا البر;3,103,0,واعتصموا بحبل الله;3,113,0,ليسوا سواء من;3,121,0,وإذ غدوت من;3,133,0,سارعوا إلى مغفرة;3,144,0,وما محمد إلا;3,153,0,إذ تصعدون ولا;3,160,0,إن ينصركم الله;3,171,0,يستبشرون بنعمة من;3,181,0,لقد سمع الله;3,186,0,لتبلون في أموالكم;3,196,0,لا يغرنك تقلب;4,6,0,وابتلوا اليتامى حتى;4,11,0,يوصيكم الله في;4,13,0,تلك حدود الله;4,19,1,وعاشروهن بالمعروف فإن;4,24,0,والمحصنات من النساء;4,29,0,يا أيها الذين آمنوا;4,36,0,واعبدوا الله ولا;4,45,0,من الذين هادوا;4,57,0,إن الله يامركم;4,64,0,فلا وربك لا;4,73,0,فليقاتل في سبيل;4,78,0,ما أصابك من;4,86,0,الله لا إله;4,91,1,فمن لم يجد فصيام;4,99,0,ومن يهاجر في;4,104,0,إنا أنزلنا إليك;4,113,0,لا خير في كثير;4,123,0,ومن يعمل من;4,129,0,وإن يتفرقا يغن;4,139,0,وقد نزل عليكم;4,147,0,لا يحب الله;4,156,1,وما قتلوه وما;4,165,0,لكن الله يشهد;4,173,0,يا أيها الناس قد;5,4,0,حرمت عليكم الميتة;5,7,0,يا أيها الذين آمنوا;5,13,0,ولقد أخذ الله;5,19,0,لقد كفر الذين;5,25,0,قال رجلان من;5,34,1,ولقد جاءتهم رسلنا;5,43,0,يا أيها الرسول لا;5,47,0,وكتبنا عليهم فيها;5,51,0,وأن احكم بينهم;5,60,0,وإذا ناديتم إلى;5,69,0,يا أيها الرسول بلغ;5,75,0,لقد كفر الذين;5,84,0,لتجدن أشد الناس;5,92,0,يا أيها الذين آمنوا;5,99,0,جعل الله الكعبة;5,108,0,يا أيها الذين آمنوا;5,113,0,وإذ أوحيت إلى;6,1,0,الحمد لله الذي;6,14,0,وله ما سكن في;6,27,0,وهم ينهون عنه;6,37,0,إنما يستجيب الذين;6,49,0,وما نرسل المرسلين;6,60,0,وعنده مفاتح الغيب;6,70,0,وذر الذين اتخذوا;6,81,0,وحاجه قومه قال;6,92,0,وما قدروا الله;6,96,0,إن الله فالق;6,104,0,لا تدركه الأبصار;6,112,0,ولو أننا نزلنا;6,121,0,وذروا ظاهر الإثم;6,128,0,لهم دار السلام;6,136,0,قل يا قوم اعملوا;6,141,0,قد خسر الذين;6,146,0,قل لا أجد في;6,152,0,قل تعالوا أتل;6,159,0,هل ينظرون إلا;7,4,0,فما كان دعواهم;7,20,0,وقاسمهما إني لكما;7,30,0,قل من حرم زينة;7,38,0,وقالت أولاهم لأخراهم;7,46,0,وإذا صرفت أبصارهم;7,56,0,وهو الذي يرسل;7,68,0,أوعجبتم أن جاءكم;7,76,0,فعقروا الناقة وعتوا;7,87,0,قال الملأ الذين;7,99,0,أولم يهد للذين;7,116,0,وأوحينا إلى موسى;7,131,0,وقالوا مهما تاتنا;7,142,0,وواعدنا موسى ثلاثين;7,149,0,ولما سقط في;7,156,0,واكتب لنا في;7,163,0,وسألهم عن القرية;7,171,0,وإذ نتقنا الجبل;7,179,0,ولقد ذرأنا لجهنم;7,188,0,قل لا أملك لنفسي;7,199,0,خذ العفو وأمر;8,5,0,كما أخرجك ربك;8,15,0,يا أيها الذين آمنوا;8,22,0,إن شر الدواب;8,31,0,وإذا تتلى عليهم;8,41,0,واعلموا أنما غنمتم;8,49,0,وإذ زين لهم;8,61,0,وأعدوا لهم ما;8,72,0,وإن يريدوا خيانتك;9,5,0,فإذا انسلخ الأشهر;9,12,0,وإن نكثوا أيمانهم;9,19,0,أجعلتم سقاية الحاج;9,28,0,يا أيها الذين آمنوا;9,34,0,يا أيها الذين آمنوا;9,40,0,إلا تنصروه فقد;9,46,0,ولو أرادوا الخروج;9,55,0,فلا تعجبك أموالهم;9,61,0,ومنهم الذين يوذون;9,70,0,ألم ياتهم نبأ;9,76,0,ومنهم من عاهد;9,86,0,ولا تعجبك أموالهم;9,94,0,إنما السبيل على;9,102,0,وممن حولكم من;9,112,0,إن الله اشترى;9,118,0,لقد تاب الله;9,124,0,يا أيها الذين آمنوا;10,3,0,إن ربكم الله;10,11,0,ولو يعجل الله;10,19,0,وما كان الناس;10,26,0,للذين أحسنوا الحسنى;10,37,0,وما كان هذا;10,49,0,قل لا أملك لنفسي;10,61,0,وما تكون في;10,71,0,واتل عليهم نبأ;10,83,0,فما آمن لموسى;10,93,0,ولقد بوأنا بني;10,104,0,قل يا أيها الناس;11,6,0,وما من دابة;11,15,0,من كان يريد;11,24,0,مثل الفريقين كالاعمى;11,32,0,قالوا يا نوح قد;11,41,0,وقال اركبوا فيها;11,53,0,قالوا يا هود ما;11,61,0,قالوا يا صالح قد;11,72,0,قالوا أتعجبين من;11,83,0,وإلى مدين أخاهم;11,93,0,وياقوم اعملوا على;11,105,0,يوم يات لا تكلم;11,117,0,وما كان ربك;12,10,0,قال قائل منهم;12,23,0,وراودته التي هو;12,33,0,قال رب السجن;12,42,0,وقال للذي ظن;12,53,0,وما أبرئ نفسي;12,66,0,قال لن أرسله;12,77,0,قالوا إن يسرق;12,88,0,فلما دخلوا عليه;12,101,0,رب قد آتيتني;12,111,0,لقد كان في قصصهم;13,5,0,وإن تعجب فعجب;13,15,0,له دعوة الحق;13,21,0,أفمن يعلم أنما;13,31,0,كذلك أرسلناك في;13,36,0,مثل الجنة التي;14,1,0,ألر كتاب أنزلناه;14,13,0,قالت رسلهم أفي;14,22,0,ألم تر أن الله;14,30,0,الم تر إلى الذين;14,41,0,الحمد لله الذي;15,1,0,ألر تلك آيات;15,22,0,وأرسلنا الرياح لواقح;15,49,0,نبئ عبادي أني;15,78,0,وإن كان أصحاب;16,1,0,أتى أمر الله;16,15,0,وألقى في الأرض;16,30,0,وقيل للذين اتقوا;16,38,0,وأقسموا بالله جهد;16,51,0,وقال الله لا;16,63,0,تالله لقد أرسلنا;16,71,0,والله فضل بعضكم;16,79,0,ألم يروا إلى;16,90,0,إن الله يامر;16,98,0,فإذا قرأت القرآن;16,111,0,يوم تاتي كل;16,120,0,إن إبراهيم كان;17,1,0,سبحان الذي أسرى;17,11,0,ويدع الإنسان بالشر;17,23,0,وقضى ربك ألا;17,36,0,ولا تقف ما ليس;17,50,0,قل كونوا حجارة;17,61,0,وإذ قلنا للملائكة;17,70,0,ولقد كرمنا بني;17,85,0,ويسألونك عن الروح;17,99,0,أولم يروا أن;18,1,0,الحمد لله الذي;18,17,0,وترى الشمس إذا;18,23,0,فلا تمار فيهم;18,30,0,إن الذين آمنوا;18,41,0,وأحيط بثمره فأصبح;18,49,0,وإذ قلنا للملائكة;18,58,0,وتلك القرى أهلكناهم;18,74,0,قال ألم أقل;18,85,0,قال أما من ظلم;18,98,0,أفحسب الذين كفروا;19,6,0,يا زكرياء إنا نبشرك;19,21,0,فحملته فانتبذت به;19,40,0,واذكر في الكتاب;19,59,0,فخلف من بعدهم;19,75,0,قل من كان في;20,1,0,طه ما أنزلنا;20,35,0,قال قد أوتيت;20,54,0,منها خلقناكم وفيها;20,71,0,قالوا لن نوثرك;20,81,0,وما أعجلك عن;20,95,0,قال فاذهب فإن;20,108,0,وعنت الوجوه للحي;20,124,0,قال كذلك أتتك;21,1,0,اقترب للناس حسابهم;21,15,0,فما زالت تلك;21,30,0,أولم ير الذين;21,42,0,قل من يكلؤكم;21,51,0,ولقد آتينا إبراهيم;21,72,0,وجعلناهم أئمة يهدون;21,86,0,وذا النون إذ;21,100,0,إن الذين سبقت;22,1,0,يا أيها الناس اتقوا;22,11,0,ومن الناس من;22,19,0,هذان خصمان اختصموا;22,28,0,ذلك ومن يعظم;22,36,0,إن الله يدافع;22,47,0,قل يا أيها الناس;22,58,0,ذلك ومن عاقب;22,70,0,وإذا تتلى عليهم;23,1,0,قد أفلح المومنون;23,24,0,فقال الملؤا الذين;23,39,0,قال رب انصرني;23,58,0,إن الذين هم;23,76,0,ولو رحمناهم وكشفنا;23,94,0,قل رب إما تريني;23,116,0,أفحسبتم أنما خلقناكم;24,11,0,إن الذين جاءو;24,21,0,يا أيها الذين آمنوا;24,30,0,قل للمومنين يغضوا;24,35,0,الله نور السماوات;24,42,0,ألم تر أن الله;24,51,0,وأقسموا بالله جهد;24,58,0,والقواعد من النساء;24,61,0,لا تجعلوا دعاء;25,10,0,تبارك الذي إن;25,21,0,وقال الذين لا;25,35,0,ولقد آتينا موسى;25,45,0,ألم تر إلى ربك;25,61,0,تبارك الذي جعل;26,1,0,طسم تلك آيات;26,24,0,قال لمن حوله;26,50,0,قالوا لا ضير;26,82,0,والذي أطمع أن;26,111,0,قالوا أنومن لك;26,146,0,أتتركون في ما;26,181,0,أوفوا الكيل ولا;26,210,0,وما تنزلت به;27,6,0,وإنك لتلقى القرآن;27,17,0,وحشر لسليمان جنوده;27,27,0,قال سننظر أصدقت;27,42,0,قال نكروا لها;27,58,0,فما كان جواب;27,68,0,بل ادارك علمهم;27,84,0,وإذا وقع القول;28,1,0,طسم تلك آيات;28,11,0,وحرمنا عليه المراضع;28,21,0,ولما توجه تلقاء;28,29,0,فلما قضى موسى;28,39,0,واستكبر هو وجنوده;28,51,0,ولقد وصلنا لهم;28,63,0,قال الذين حق;28,76,0,إن قارون كان;28,83,0,تلك الدار الآخرة;29,7,0,ووصينا الإنسان بوالديه;29,16,0,إنما تعبدون من;29,25,0,فأامن له لوط;29,36,0,وإلى مدين أخاهم;29,46,0,ولا تجادلوا أهل;29,60,0,وكأين من دابة;30,8,0,أولم يسيروا في;30,21,0,ومن آياته خلق;30,29,0,فأقم وجهك للدين;30,40,0,ظهر الفساد في;30,53,0,الله الذي خلقكم;31,10,0,هذا خلق الله;31,21,0,ومن يسلم وجهه;31,32,0,يا أيها الناس اتقوا;32,11,0,قل يتوفاكم ملك;32,21,0,ولنذيقنهم من العذاب;33,1,0,يا أيها النبيء اتق;33,9,0,يا أيها الذين آمنوا;33,18,0,قد يعلم الله;33,25,0,ورد الله الذين;33,31,0,ومن يقنت منكن;33,37,1,فلما قضى زيد;33,49,0,يا أيها الذين آمنوا;33,53,0,يا أيها الذين آمنوا;33,60,0,لئن لم ينته;34,1,0,الحمد لله الذي;34,10,0,ولقد آتينا داود;34,18,0,وجعلنا بينهم وبين;34,24,0,قل من يرزقكم;34,37,0,وما أموالكم ولا;34,46,0,قل إنما أعظكم;35,8,0,أفمن زين له;35,15,0,يا أيها الناس أنتم;35,31,0,والذي أوحينا إليك;35,41,0,إن الله يمسك;36,6,0,لقد حق القول;36,27,0,وما أنزلنا على;36,45,0,وما تاتيهم من;36,59,0,ألم أعهد إليكم;36,79,0,الذي جعل لكم;37,22,0,احشروا الذين ظلموا;37,51,0,قال قائل منهم;37,83,0,وإن من شيعته;37,114,0,ولقد مننا على;37,145,0,فنبذناه بالعراء وهو;38,1,0,ص والقرآن ذي;38,20,0,وهل أتاك نبؤا;38,30,0,إذ عرض عليه;38,51,0,وعندهم قاصرات الطرف;38,83,0,قال فالحق والحق;39,9,0,وإذا مس الإنسان;39,20,0,ألم تر أن الله;39,31,0,فمن أظلم ممن;39,40,0,أم اتخذوا من;39,51,0,وأنيبوا إلى ربكم;39,64,0,وما قدروا الله;40,1,0,حم تنزيل الكتاب;40,10,0,قالوا ربنا أمتنا;40,21,0,أولم يسيروا في;40,30,0,وقال الذي آمن;40,41,0,وياقوم ما لي;40,53,0,ولقد آتينا موسى;40,66,0,قل إني نهيت;40,78,0,الله الذي جعل;41,8,0,قل أئنكم لتكفرون;41,16,0,وأما ثمود فهديناهم;41,24,0,وقيضنا لهم قرناء;41,37,0,فإن استكبروا فالذين;41,46,0,إليه يرد علم;42,3,0,يكاد السماوات يتفطرن;42,11,0,شرع لكم من الدين;42,18,0,من كان يريد;42,25,0,ولو بسط الله;42,39,0,إنما السبيل على;42,48,0,وما كان لبشر;43,10,0,والذي نزل من;43,23,0,قل أولو جئتكم;43,42,0,فاستمسك بالذي أوحي;43,63,0,ولما جاء عيسى;43,85,0,وتبارك الذي له;44,24,0,كم تركوا من;45,1,0,حم تنزيل الكتاب;45,13,0,قل للذين آمنوا;45,24,0,وإذا تتلى عليهم;46,1,0,حم تنزيل الكتاب;46,14,0,ووصينا الإنسان بوالديه;46,20,0,واذكر أخا عاد;46,32,0,أولم يروا أن;47,11,0,أفلم يسيروا في;47,21,0,ويقول الذين آمنوا;47,34,0,يا أيها الذين آمنوا;48,8,0,إنا أرسلناك شاهدا;48,18,0,لقد رضي الله;48,26,0,إذ جعل الذين;49,1,0,يا أيها الذين آمنوا;49,9,0,وإن طائفتان من;49,14,0,قالت الأعراب آمنا;50,9,0,ونزلنا من السماء;50,27,0,قال قرينه ربنا;51,1,0,والذاريات ذروا;51,31,0,قال فما خطبكم;51,56,0,وما خلقت الجن;52,22,0,ويطوف عليهم غلمان;52,42,0,وإن يروا كسفا;53,26,0,وكم من ملك في;53,46,0,وأن عليه النشأة;54,10,0,فدعا ربه أني;54,37,0,ولقد راودوه عن;55,1,0,الرحمن علم القرآن;55,40,0,يعرف المجرمون بسيماهم;56,1,0,إذا وقعت الواقعة;56,52,0,قل إن الأولين;56,78,0,فلا أقسم بمواقع;57,7,0,آمنوا بالله ورسوله;57,15,0,ألم يان للذين;57,21,0,ما أصاب من مصيبة;58,1,0,قد سمع الله;58,8,0,ألم تر إلى الذين;58,14,0,ألم تر إلى الذين;59,2,1,وقذف في قلوبهم;59,11,0,ألم تر إلى الذين;60,1,0,يا أيها الذين آمنوا;60,7,0,عسى الله أن;61,1,0,سبح لله ما في;62,1,0,يسبح لله ما;63,1,0,إذا جاءك المنافقون;63,9,0,يا أيها الذين آمنوا;64,7,0,زعم الذين كفروا;65,1,0,يا أيها النبيء إذا;65,6,1,وإن تعاسرتم فسترضع;66,1,0,يا أيها النبيء لم;66,8,0,يا أيها الذين آمنوا;67,1,0,تبارك الذي بيده;67,20,0,أولم يروا إلى;68,19,0,فطاف عليها طائف;68,48,0,فاصبر لحكم ربك;69,18,0,فأما من أوتي;70,1,0,سال سائل بعذاب;70,40,0,فلا أقسم برب;71,15,0,ألم تروا كيف;72,1,0,قل أوحي إلي;72,23,1,ومن يعص الله;73,18,0,إن ربك يعلم;74,31,0,وما جعلنا أصحاب;75,1,0,لا أقسم بيوم;76,1,0,هل أتى على الإنسان;76,19,0,ويطوف عليهم ولدان;77,16,0,ألم نهلك الأولين;78,1,0,عم يتساءلون;79,1,0,والنازعات غرقا;79,41,0,يسألونك عن الساعة;81,1,0,إذا الشمس كورت;82,1,0,إذا السماء انفطرت;83,14,0,كلا بل ران على;84,16,0,فلا أقسم بالشفق;85,12,0,إن بطش ربك لشديد;87,1,0,سبح اسم ربك;88,17,0,أفلا ينظرون إلى;90,1,0,لا أقسم بهذا;92,1,0,والليل إذا يغشى;94,1,0,ألم نشرح لك;98,1,0,لم يكن الذين;100,9,0,أفلا يعلم إذا;106,1,0,لإيلاف قريش'.split(';').map(r=>{const p=r.split(',');return{s:+p[0],a:+p[1],m:p[2]==='1',n:p[3]}});
+function thm(h,t){h=+h;t=+t;if(!(h>=1&&h<=60&&t>=1&&t<=8))return null;const o=QT[(h-1)*8+t-1];return o?{...o,sn:QS[o.s-1]}:null}
+function thmAya(o){return o?o.sn+' '+o.a:''}
+function hizbOpts(sel){sel=String(sel||'');let h='<option value="">—</option>';for(let i=1;i<=60;i++){const o=thm(i,1);h+=`<option value="${i}"${sel===String(i)?' selected':''}>الحزب ${i} – ${esc(o.n)} (${esc(o.sn)})</option>`}return h}
+function thumnOpts(hz,sel){sel=String(sel||'');let h='<option value="">—</option>';for(let i=1;i<=8;i++){const o=thm(hz,i);h+=`<option value="${i}"${sel===String(i)?' selected':''}>${o?`الثمن ${i} – ${esc(o.n)} (${esc(o.sn)} ${o.a})`:'الثمن '+i}</option>`}return h}
+function thPick(hId,tId,aId){const H=$('#'+hId),T=$('#'+tId),A=$('#'+aId);if(!H||!T||!A)return;
+ let auto=A.value&&thmAya(thm(H.value,T.value))===A.value?A.value:'';
+ const fill=()=>{const o=thm(H.value,T.value);if(!o)return;if(!A.value||A.value===auto){auto=thmAya(o);A.value=auto}};
+ H.addEventListener('change',()=>{const t=T.value;T.innerHTML=thumnOpts(H.value,t);fill()});
+ T.addEventListener('change',fill)}
+function posTxt(x){if(!x)return'';const p=[];if(x.hizb)p.push('الحزب '+x.hizb);if(x.thumn){const o=thm(x.hizb,x.thumn);p.push('الثمن '+x.thumn+(o?' «'+o.n+'»':''))}if(x.aya)p.push('الآية: '+x.aya);return p.join(' · ')}
+function segTxt(x){return posTxt(x)||((x.from||'')+(x.to?' ← '+x.to:''))}
+function weakTxt(x){return[...(x.weak||[]),x.weakTx].filter(Boolean).join('، ')}
+const hasN=v=>v!==''&&v!=null;
+function hasMis2(x){return x&&(hasN(x.misH)||hasN(x.misT))}
+function misTxt(x){if(!x)return'';if(hasMis2(x))return`الحفظ ${hasN(x.misH)?x.misH:'—'} · التلاوة ${hasN(x.misT)?x.misT:'—'}`;return hasN(x.mis)?String(x.mis):''}
+function thLab(h,t){const o=thm(h,t);return`الحزب ${h} · الثمن ${t}${o?' «'+o.n+'»':''}`}
+function thList(x){return(x&&x.th||[]).map(r=>`${thLab(r.h,r.t)}: الحفظ ${hasN(r.hf)?r.hf:'—'}، التلاوة ${hasN(r.tl)?r.tl:'—'}`)}
+function misSum(list){let H=0,T=0,n=0;for(const x of list)if(hasMis2(x)){n++;H+=+x.misH||0;T+=+x.misT||0}return n?{H,T,n}:null}
+function nextTh(x){if(!x||!+x.hizb)return null;let i=(+x.hizb-1)*8+(+x.thumn||8);if(i>=480)i=479;return{h:Math.floor(i/8)+1,t:i%8+1}}
+function lastPos(sid,upto){let b=null;for(const ym in S.rec)for(const x of S.rec[ym]||[])if(x.sid===sid&&posTxt(x)&&(!upto||x.date<=upto)&&(!b||(x.date+x.ts)>(b.date+b.ts)))b=x;return b}
+function grpOf(sec,ym,upto){return Object.keys(S.grp).filter(d=>(!ym||d.startsWith(ym))&&(!upto||d<=upto)&&S.grp[d]&&S.grp[d][sec]).sort().map(d=>({...S.grp[d][sec],d}))}
+function grpLast(sec,upto){const a=grpOf(sec,'',upto);return a[a.length-1]||null}
+const monEnd=ym=>ym+'-31';
+let lampN=0;
+function lampDone(x){const h=+(x&&x.hizb);return h>=1&&h<=60?h-1:null}
+function lampSvg(x,w){const done=lampDone(x);if(done==null)return'';const t=+(x.thumn)||0,id='lc'+(++lampN),cw=80/6,ch=16,part=t>1?(t-1)/8:0;
+ let cells='';for(let i=0;i<60;i++){const r=9-Math.floor(i/6),c=5-(i%6),on=i<done,pa=i===done&&part>0;
+  cells+=`<rect x="${(20+c*cw+0.8).toFixed(2)}" y="${(44+r*ch+0.8).toFixed(2)}" width="${(cw-1.6).toFixed(2)}" height="${ch-1.6}" rx="2" style="fill:${on||pa?'var(--gold)':'currentColor'};opacity:${on?1:pa?(0.25+0.55*part).toFixed(2):0.12}"/>`}
+ return`<svg class="lamp" viewBox="0 0 120 240" width="${w}" height="${w*2}" role="img" aria-label="${done} من 60 حزبا"><defs><clipPath id="${id}"><path d="M30 44 Q60 26 90 44 L100 64 L100 184 Q100 204 80 206 L40 206 Q20 204 20 184 L20 64 Z"/></clipPath><radialGradient id="${id}g"><stop offset="0" style="stop-color:var(--gold);stop-opacity:.45"/><stop offset="1" style="stop-color:var(--gold);stop-opacity:0"/></radialGradient></defs>
+ ${done>0?`<ellipse cx="60" cy="130" rx="58" ry="${Math.min(110,40+done*1.2)}" fill="url(#${id}g)"/>`:''}
+ <circle cx="60" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".7"/><path d="M60 13 V22" stroke="currentColor" stroke-width="2.5" opacity=".7"/><path d="M42 40 L48 24 L72 24 L78 40 Z" style="fill:var(--gold)" opacity=".85"/>
+ <g clip-path="url(#${id})">${cells}</g><path d="M30 44 Q60 26 90 44 L100 64 L100 184 Q100 204 80 206 L40 206 Q20 204 20 184 L20 64 Z" fill="none" stroke="currentColor" stroke-width="2" opacity=".55"/>
+ <path d="M36 210 H84 L78 222 H42 Z" style="fill:var(--gold)" opacity=".85"/><rect x="48" y="224" width="24" height="8" rx="3" style="fill:var(--gold)" opacity=".7"/></svg>`}
+function lampCap(x){const d=lampDone(x);return d==null?'':`${d} من 60 حزبا`}
+function vPosIj(){const L=vis();if(!L.length)return'';
+ return`<div class="card pos"><h3 style="margin-bottom:8px">أين وصلت كل طالبة في العرض</h3><table class="stack"><thead><tr><th>الطالبة</th><th>المشكاة</th><th>وصلت إلى</th><th>آخر عرض</th><th>الأخطاء</th><th>التقييم</th><th>نقاط الضعف</th></tr></thead><tbody>${L.map(s=>{const x=lastPos(s.id);return x?`<tr><td>${esc(s.name)}</td><td class="lampc">${lampSvg(x,26)}<div class="sub">${lampCap(x)}</div></td><td><b>${esc(posTxt(x))}</b></td><td class="num">${dshort(x.date)}</td><td class="num">${esc(misTxt(x)||'—')}</td><td>${esc(x.grade||'')}</td><td>${esc(weakTxt(x)||'—')}</td></tr>`:`<tr><td>${esc(s.name)}</td><td colspan="6" class="note">لم يُسجَّل موضعها بعد</td></tr>`}).join('')}</tbody></table></div>`}
+function vGrp(){const sec=S.sec,last=grpLast(sec),d=S.gd,e=(S.grp[d]||{})[sec]||null,list=grpOf(sec,S.ym).reverse();
+ let h=`<div class="card pos"><h3>أين وصل القسم في العرض الجماعي</h3>${last?`<p class="posbig">${esc(posTxt(last))}</p><p class="note">آخر تسجيل: ${dayName(last.d)} ${dshort(last.d)}${last.grade?' · التقييم: '+esc(last.grade):''}</p>`:'<p class="note">لم يُسجَّل عرض جماعي بعد.</p>'}</div>
+ <div class="card"><h3 style="margin-bottom:10px">${e?'تعديل العرض الجماعي لهذا اليوم':'تسجيل العرض الجماعي'}</h3><form id="grpF" class="grid">
+ <label class="f">تاريخ الحصة<input type="date" id="gDate" value="${esc(d)}" required></label>
+ <label class="f">الحزب<select id="gHizb">${hizbOpts(e?e.hizb:'')}</select></label>
+ <label class="f">الثمن<select id="gThumn">${thumnOpts(e?e.hizb:'',e?e.thumn:'')}</select></label>
+ <label class="f">الآية<input id="gAya" value="${esc(e?e.aya:'')}" placeholder="مثال: البقرة 141"></label>
+ <label class="f">تقييم العرض<select id="gGrade"><option value="">—</option>${opts(GRADES,e?e.grade:'')}</select></label>
+ <label class="f" style="grid-column:1/-1">ملاحظة<input id="gNote" value="${esc(e?e.note:'')}" placeholder="اختياري"></label>
+ <div class="bar" style="grid-column:1/-1"><button class="btn gold" type="submit">${e?'حفظ التعديل':'تسجيل العرض الجماعي'}</button>${e?`<button class="btn ghost" type="button" data-act="delGrp" data-id="${esc(d)}">حذف</button>`:''}<span class="note">سجل واحد لكل حصة خميس، يخص القسم كله.</span></div>
+ </form></div><h2>العرض الجماعي – ${ymLabel(S.ym)}</h2>`;
+ if(!list.length)h+='<p class="note">لا عرض جماعي مسجل في هذا الشهر بعد.</p>';
+ h+='<ul class="list">'+list.map(x=>`<li class="item rec"><div><div class="nm">${dayName(x.d)} ${dshort(x.d)}</div><div>${esc(posTxt(x))}</div>${x.note?`<div class="sub">${esc(x.note)}</div>`:''}</div><div style="text-align:end">${x.grade?`<span class="gr${gradeCls(x.grade)}">${esc(x.grade)}</span>`:''}<div class="acts"><button class="lnk" data-act="editGrp" data-id="${esc(x.d)}">تعديل</button></div></div></li>`).join('')+'</ul>';
+ return h}
+function grpFormInit(){const f=$('#grpF');if(!f)return;
+ $('#gDate').addEventListener('change',e=>{if(e.target.value){S.gd=e.target.value;render(true)}});
+ f.addEventListener('submit',saveGrp);
+ thPick('gHizb','gThumn','gAya');
+ const dt=$('#indiv');if(dt)dt.addEventListener('toggle',()=>S.indOpen=dt.open)}
+function numIn(v,lo,hi){if(v==='')return'';const n=+v;return Number.isInteger(n)&&n>=lo&&n<=hi?String(n):null}
+function saveGrp(ev){ev.preventDefault();if(!canWrite('grp'))return;
+ const d=$('#gDate').value,sec=S.sec;if(!d){toast('اختر التاريخ');return}
+ const hizb=numIn($('#gHizb').value.trim(),1,60),thumn=numIn($('#gThumn').value.trim(),1,8),aya=$('#gAya').value.trim();
+ if(hizb===null){toast('الحزب رقم من 1 إلى 60');return}if(thumn===null){toast('الثمن رقم من 1 إلى 8');return}
+ if(!hizb&&!aya){toast('اكتب الحزب أو الآية التي وصل إليها القسم');return}
+ const old=(S.grp[d]||{})[sec];
+ S.grp[d]={...(S.grp[d]||{}),[sec]:{hizb,thumn,aya,grade:$('#gGrade').value,note:$('#gNote').value.trim(),ts:old&&old.ts||new Date().toISOString()}};
+ put('grp/'+d,S.grp[d]);S.gd=d;S.ym=ymOf(d);toast(old?'تم حفظ التعديل':'تم تسجيل العرض الجماعي');syncMembers();render(true)}
+function weakBox(e){const w=e&&e.weak||[];return`<div class="f" style="grid-column:1/-1"><span>نقاط الضعف في هذا العرض</span><div class="ck" id="rWeak">${WEAK.map(k=>`<label><input type="checkbox" value="${esc(k)}"${w.includes(k)?' checked':''}>${esc(k)}</label>`).join('')}</div><input id="rWeakTx" value="${esc(e&&e.weakTx||'')}" placeholder="نقاط ضعف أخرى (اختياري)"></div>`}
+function lastHint(sid){const x=sid&&lastPos(sid);return x?`آخر موضع لها: ${esc(posTxt(x))} (${dshort(x.date)})`:(sid?'لم يُسجَّل لها موضع بعد.':'')}
+function thStartBox(e){let fh='',ft='';
+ if(e&&e.th&&e.th.length){fh=e.th[0].h;ft=e.th[0].t}else{const n=nextTh(lastPos(e?e.sid:S.recSid));if(n){fh=n.h;ft=n.t}}
+ return`<label class="f">بدأت العرض من الحزب<select id="rFH">${hizbOpts(fh)}</select></label>
+ <label class="f">من الثمن<select id="rFT">${thumnOpts(fh,ft)}</select></label>
+ <div class="f" style="grid-column:1/-1"><span>أخطاء كل ثمن معروض</span><div id="rTh"></div></div>`}
+let thVals={};
+function thRange(){const fh=+($('#rFH')||{}).value,ft=+($('#rFT')||{}).value,eh=+$('#rHizb').value,et=+$('#rThumn').value;
+ if(!(eh&&et))return{L:[],msg:'اختر الثمن الذي وصلت إليه لتظهر خانات الأخطاء.'};
+ const b=(eh-1)*8+et-1;let a=fh&&ft?(fh-1)*8+ft-1:b;
+ if(a>b)return{L:[],msg:'ثمن البداية بعد الثمن الذي وصلت إليه، راجع الاختيار.'};
+ let msg='';if(b-a>=40){a=b-39;msg='تظهر آخر 40 ثمنا فقط.'}
+ const L=[];for(let i=a;i<=b;i++)L.push({h:Math.floor(i/8)+1,t:i%8+1});return{L,msg}}
+function thKeep(){document.querySelectorAll('#rTh tr[data-k]').forEach(r=>{thVals[r.dataset.k]={hf:r.querySelector('.thH').value,tl:r.querySelector('.thT').value}})}
+function thRows(){const box=$('#rTh');if(!box)return;thKeep();const {L,msg}=thRange();
+ box.innerHTML=(msg?`<p class="note" style="margin:4px 0">${msg}</p>`:'')+(L.length?`<table class="thtab"><thead><tr><th>الثمن</th><th>أخطاء الحفظ</th><th>أخطاء التلاوة</th></tr></thead><tbody>${L.map(o=>{const k=o.h+'-'+o.t,v=thVals[k]||{};return`<tr data-k="${k}"><td class="nm">${esc(thLab(o.h,o.t))}</td><td><input class="thH" type="number" min="0" step="1" inputmode="numeric" aria-label="أخطاء الحفظ" value="${esc(v.hf??'')}"></td><td><input class="thT" type="number" min="0" step="1" inputmode="numeric" aria-label="أخطاء التلاوة" value="${esc(v.tl??'')}"></td></tr>`}).join('')}</tbody></table>`:'');
+ thTot()}
+function thTot(){const rows=[...document.querySelectorAll('#rTh tr[data-k]')],H=$('#rMisH'),T=$('#rMisT');if(!H||!T)return;
+ const any=rows.length>0;H.readOnly=T.readOnly=any;
+ if(any){const sum=c=>{const v=rows.map(r=>r.querySelector(c).value).filter(x=>x!=='');return v.length?String(v.reduce((a,b)=>a+(+b||0),0)):''};H.value=sum('.thH');T.value=sum('.thT')}
+ sugMis()}
+function sugMis(){const H=$('#rMisH'),T=$('#rMisT');if(!H||gradeTouched)return;if(H.value===''&&T.value==='')return;$('#rGrade').value=sugGrade((+H.value||0)+(+T.value||0))}
+function thInit(e){thVals={};if(e&&e.th)for(const r of e.th)thVals[r.h+'-'+r.t]={hf:r.hf??'',tl:r.tl??''};
+ const FH=$('#rFH'),FT=$('#rFT');if(!FH)return;
+ FH.addEventListener('change',()=>{const t=FT.value;FT.innerHTML=thumnOpts(FH.value,t);thRows()});
+ FT.addEventListener('change',thRows);$('#rHizb').addEventListener('change',thRows);$('#rThumn').addEventListener('change',thRows);
+ $('#rTh').addEventListener('input',thTot);
+ [$('#rMisH'),$('#rMisT')].forEach(i=>i.addEventListener('input',sugMis));
+ thRows()}
 function vRec(){
+ if(S.sec==='ta'){const ind=vRecInd();return vGrp()+`<details id="indiv" class="indiv"${S.indOpen||S.editRec?' open':''}><summary>عروض فردية (اختياري)</summary>${ind}</details>`}
+ return vPosIj()+vRecInd()}
+function vRecInd(){
  const e=S.editRec;
  let h=`<div class="card"><h3 style="margin-bottom:10px">${e?'تعديل عرض':'تسجيل عرض جديد'}</h3><form id="recF" class="grid">
  <label class="f">الطالبة<select id="rSid" required>${stOpts(e?e.sid:S.recSid,'اختر الطالبة')}</select></label>
  <label class="f">التاريخ<input type="date" id="rDate" value="${e?e.date:today()}" required></label>
  <label class="f">النوع<select id="rType">${opts(TYPES,e?e.type:TYPES[0])}</select></label>
  <label class="f">الرواية<select id="rRiw">${opts(RIW,e?(e.riw||RIW[0]):(S.lastRiw||RIW[0]))}</select></label>
- <label class="f">من<input id="rFrom" placeholder="مثال: البقرة 1" value="${esc(e?e.from:'')}"></label>
- <label class="f">إلى<input id="rTo" placeholder="مثال: البقرة 25" value="${esc(e?e.to:'')}"></label>
+ ${S.sec==='ij'?`<label class="f">وصلت إلى الحزب<select id="rHizb">${hizbOpts(e?e.hizb:'')}</select></label>
+ <label class="f">الثمن<select id="rThumn">${thumnOpts(e?e.hizb:'',e?e.thumn:'')}</select></label>
+ <label class="f">الآية<input id="rAya" value="${esc(e?e.aya||'':'')}" placeholder="مثال: البقرة 141"></label>
+ <p class="note" id="rLast" style="grid-column:1/-1;margin:0">${lastHint(e?e.sid:S.recSid)}</p>
+ ${thStartBox(e)}`:`<label class="f">من<input id="rFrom" placeholder="مثال: البقرة 1" value="${esc(e?e.from:'')}"></label>
+ <label class="f">إلى<input id="rTo" placeholder="مثال: البقرة 25" value="${esc(e?e.to:'')}"></label>`}
  <label class="f">عدد الأوجه<input id="rPages" type="number" min="0" step="0.5" inputmode="decimal" value="${esc(e?e.pages:'')}"></label>
- <label class="f">عدد الأخطاء<input id="rMis" type="number" min="0" step="1" inputmode="numeric" value="${esc(e?e.mis:'')}"></label>
- <label class="f">التقدير<select id="rGrade">${opts(GRADES,e?e.grade:GRADES[0])}</select></label>
+ ${S.sec==='ij'?`<label class="f">مجموع أخطاء الحفظ<input id="rMisH" type="number" min="0" step="1" inputmode="numeric" value="${esc(e?(hasMis2(e)?e.misH:e.mis)??'':'')}"></label>
+ <label class="f">مجموع أخطاء التلاوة<input id="rMisT" type="number" min="0" step="1" inputmode="numeric" value="${esc(e&&hasMis2(e)?e.misT??'':'')}"></label>`:`<label class="f">عدد الأخطاء<input id="rMis" type="number" min="0" step="1" inputmode="numeric" value="${esc(e?e.mis:'')}"></label>`}
+ <label class="f">${S.sec==='ij'?'تقييم العرض':'التقدير'}<select id="rGrade">${opts(GRADES,e?e.grade:GRADES[0])}</select></label>
+ ${S.sec==='ij'?weakBox(e):''}
  <label class="f" style="grid-column:1/-1">ملاحظة<input id="rNote" value="${esc(e?e.note:'')}" placeholder="اختياري"></label>
  <div class="bar" style="grid-column:1/-1"><button class="btn gold" type="submit">${e?'حفظ التعديل':'تسجيل العرض'}</button>${e?'<button class="btn ghost" type="button" data-act="cancelRec">إلغاء</button>':''}<span class="note">التقدير يُقترح من عدد الأخطاء، ويمكنك تغييره.</span></div>
  </form></div>`;
@@ -357,25 +491,52 @@ function vRec(){
  if(!items.length)h+='<p class="note">لا عروض مسجلة في هذا الشهر بعد.</p>';
  h+='<ul class="list">';
  for(const x of items){const s=byId(x.sid);if(!s||secOf(s)!==S.sec)continue;
-  h+=`<li class="item rec"><div><div class="nm">${esc(s.name)} <span class="sub">· ${dayName(x.date)} ${dshort(x.date)} · ${esc(x.type)}${x.riw?' · '+esc(x.riw):''}</span></div><div>${esc(x.from||'')}${x.to?' ← '+esc(x.to):''}${x.pages?` · ${esc(x.pages)} أوجه`:''}${x.mis!==''&&x.mis!=null?` · ${esc(x.mis)} أخطاء`:''}</div>${x.note?`<div class="sub">${esc(x.note)}</div>`:''}</div>
+  h+=`<li class="item rec"><div><div class="nm">${esc(s.name)} <span class="sub">· ${dayName(x.date)} ${dshort(x.date)} · ${esc(x.type)}${x.riw?' · '+esc(x.riw):''}</span></div><div>${esc(segTxt(x))}${x.pages?` · ${esc(x.pages)} أوجه`:''}${hasMis2(x)?` · الأخطاء: ${esc(misTxt(x))}`:x.mis!==''&&x.mis!=null?` · ${esc(x.mis)} أخطاء`:''}</div>${x.th&&x.th.length>1?`<details class="sub"><summary>أخطاء كل ثمن (${x.th.length})</summary>${thList(x).map(t=>`<div>${esc(t)}</div>`).join('')}</details>`:''}${weakTxt(x)?`<div class="sub">نقاط الضعف: ${esc(weakTxt(x))}</div>`:''}${x.note?`<div class="sub">${esc(x.note)}</div>`:''}</div>
   <div style="text-align:end"><span class="gr${gradeCls(x.grade)}">${esc(x.grade)}</span><div class="acts"><button class="lnk" data-act="editRec" data-id="${esc(x.id)}">تعديل</button><button class="lnk" data-act="delRec" data-id="${esc(x.id)}">حذف</button></div></div></li>`}
  return h+'</ul>'}
 let gradeTouched=false;
 function recFormInit(){gradeTouched=!!S.editRec;
  $('#rGrade').addEventListener('change',()=>gradeTouched=true);
- $('#rMis').addEventListener('input',e=>{if(!gradeTouched&&e.target.value!=='')$('#rGrade').value=sugGrade(e.target.value)});
- $('#rSid').addEventListener('change',e=>{if(!S.editRec)S.recSid=e.target.value;snap()});
+ if($('#rMis'))$('#rMis').addEventListener('input',e=>{if(!gradeTouched&&e.target.value!=='')$('#rGrade').value=sugGrade(e.target.value)});
+ thInit(S.editRec);
+ $('#rSid').addEventListener('change',e=>{if(!S.editRec)S.recSid=e.target.value;const h=$('#rLast');if(h)h.innerHTML=lastHint(e.target.value);if(!S.editRec&&$('#rFH')){const n=nextTh(lastPos(e.target.value));$('#rFH').value=n?String(n.h):'';$('#rFT').innerHTML=thumnOpts(n?n.h:'',n?n.t:'');thRows()}snap()});
+ thPick('rHizb','rThumn','rAya');
  $('#recF').addEventListener('submit',saveRec)}
 function saveRec(ev){ev.preventDefault();if(!canWrite('rec'))return;
  const sid=$('#rSid').value,date=$('#rDate').value;
  if(!sid){toast('اختر الطالبة');return}if(!date){toast('اختر التاريخ');return}
- const it={id:S.editRec?S.editRec.id:uid(),ts:S.editRec?S.editRec.ts:new Date().toISOString(),sid,date,type:$('#rType').value,riw:$('#rRiw').value,from:$('#rFrom').value.trim(),to:$('#rTo').value.trim(),pages:$('#rPages').value,mis:$('#rMis').value,grade:$('#rGrade').value,note:$('#rNote').value.trim()};
+ const ij=!!$('#rHizb');let pos={};
+ if(ij){const hizb=numIn($('#rHizb').value.trim(),1,60),thumn=numIn($('#rThumn').value.trim(),1,8);
+  if(hizb===null){toast('الحزب رقم من 1 إلى 60');return}if(thumn===null){toast('الثمن رقم من 1 إلى 8');return}
+  thKeep();const {L}=thRange(),th=[];const okN=v=>v===''||(Number.isInteger(+v)&&+v>=0);
+  for(const o of L){const v=thVals[o.h+'-'+o.t]||{},hf=(v.hf||'').trim(),tl=(v.tl||'').trim();if(!okN(hf)||!okN(tl)){toast('الأخطاء أعداد صحيحة من 0 فما فوق');return}th.push({h:o.h,t:o.t,hf,tl})}
+  const misH=$('#rMisH').value.trim(),misT=$('#rMisT').value.trim();if(!okN(misH)||!okN(misT)){toast('الأخطاء أعداد صحيحة من 0 فما فوق');return}
+  pos={th,misH,misT,mis:misH===''&&misT===''?'':String((+misH||0)+(+misT||0)),hizb,thumn,aya:$('#rAya').value.trim(),weak:[...document.querySelectorAll('#rWeak input:checked')].map(i=>i.value),weakTx:$('#rWeakTx').value.trim()}}
+ const it={id:S.editRec?S.editRec.id:uid(),ts:S.editRec?S.editRec.ts:new Date().toISOString(),sid,date,type:$('#rType').value,riw:$('#rRiw').value,from:ij?(S.editRec?S.editRec.from||'':''):$('#rFrom').value.trim(),to:ij?(S.editRec?S.editRec.to||'':''):$('#rTo').value.trim(),pages:$('#rPages').value,mis:ij?'':$('#rMis').value,...pos,grade:$('#rGrade').value,note:$('#rNote').value.trim()};
  const nym=ymOf(date);
  if(S.editRec){const oym=ymOf(S.editRec.date);S.rec[oym]=(S.rec[oym]||[]).filter(x=>x.id!==it.id);if(oym!==nym)put('rec/'+oym,{items:S.rec[oym]})}
  S.rec[nym]=[...(S.rec[nym]||[]),it];put('rec/'+nym,{items:S.rec[nym]});
  S.lastRiw=it.riw;const was=!!S.editRec;S.editRec=null;S.recSid=sid;
  if(nym!==S.ym)S.ym=nym;
- toast(was?'تم حفظ التعديل':'تم تسجيل العرض');render(true)}
+ toast(was?'تم حفظ التعديل':'تم تسجيل العرض');syncMembers();render(true)}
+
+/* weekly goal */
+function vWk(){
+ const TH=thursOf(S.ym);if(!TH.includes(S.wd))S.wd=TH.find(x=>x>=today())||TH[TH.length-1];
+ const d=S.wd,G=S.wk[d]||{},L=vis();
+ let h=`<div class="thu" role="group" aria-label="أيام الخميس"><span class="thl">خميس ${ymLabel(S.ym)}</span>${TH.map(x=>{const has=L.some(s=>{const g=(S.wk[x]||{})[s.id];return g&&(g.t||+g.pg)});return`<button class="tc${x===d?' on':''}" data-act="wkd" data-id="${x}" aria-pressed="${x===d}">${+x.slice(8)}${has?' ✓':''}</button>`}).join('')}</div>
+ <div class="card"><h3>هدف الخميس ${dshort(d)}</h3><p class="note">اكتب لكل طالبة ما تعرضه يوم الخميس، وعدد الأوجه إن شئت. يُحسب الإنجاز من سجل العرض بين الخميس السابق وهذا الخميس، وتراه الطالبة في صفحتها إذا ربطت بريدها باسمها في تبويب «الوصول».</p>
+ <div class="bar" style="margin-top:8px"><button class="lnk" data-act="wkCopyPrev">نسخ أهداف الخميس السابق إلى الخانات الفارغة</button></div></div><ul class="list" style="margin-top:12px">`;
+ for(const s of L){const g=G[s.id]||{},w=wkProg(s.id,d);
+  h+=`<li class="item" style="display:block"><div class="nm">${nameTag(s)}</div><div class="wkrow" data-sid="${esc(s.id)}"><input data-wk="t" aria-label="المطلوب من ${esc(s.name)}" placeholder="مثال: البقرة 26 إلى 40" value="${esc(g.t||'')}"><input data-wk="pg" type="number" min="0" step="0.5" inputmode="decimal" aria-label="عدد الأوجه" placeholder="الأوجه" value="${esc(g.pg??'')}"></div>${wkBar(w,'wp-'+s.id)}</li>`}
+ return h+'</ul>'}
+function saveWk(d){later('wk'+d,()=>{put('wk/'+d,{m:S.wk[d]||{}});syncMembers()},700)}
+/* نسخة خاصة بكل طالبة في سجل دخولها، تقرؤها هي وحدها */
+function syncMembers(){later('sync',()=>{if(mode!=='db')return;
+ for(const m of S.members){if(!m.sid||!byId(m.sid))continue;const w=wkCur(m.sid),ps=memPos(m.sid),nw=JSON.stringify([w,ps]),od=JSON.stringify([m.wk||{cur:null,prev:null},m.pos||null]);
+  if(nw===od)continue;const {id,...rest}=m;const doc={...rest,wk:w,pos:ps};m.wk=w;m.pos=ps;put('members/'+id,doc)}},1200)}
+function memPos(sid){const s=byId(sid);if(!s)return null;if(secOf(s)==='ij'){const x=lastPos(sid);return x?{g:false,d:x.date,hizb:x.hizb||'',thumn:x.thumn||'',aya:x.aya||'',weak:weakTxt(x),grade:x.grade||'',mis:x.mis??'',misH:x.misH??'',misT:x.misT??'',th:(x.th||[]).map(r=>({h:r.h,t:r.t,hf:r.hf??'',tl:r.tl??''})),mo:(()=>{const m=misSum((S.rec[ymOf(x.date)]||[]).filter(r=>r.sid===sid));return m?{ym:ymOf(x.date),H:m.H,T:m.T}:null})()}:null}
+ const x=grpLast(secOf(s));return x?{g:true,d:x.d,hizb:x.hizb||'',thumn:x.thumn||'',aya:x.aya||''}:null}
 
 /* grades */
 function vGr(){
@@ -391,20 +552,51 @@ function saveMonth(ym){later('m'+ym,()=>put('months/'+ym,{g:mon(ym).g,ev:mon(ym)
 function vEv(){
  const L=vis();if(!S.evSid||!L.some(s=>s.id===S.evSid))S.evSid=L[0]?.id||'';
  const s=byId(S.evSid);
- let h=`<div class="bar"><label class="f" style="flex:1 1 220px">الطالبة<select id="evSel">${stOpts(S.evSid)}</select></label><div class="bar"><button class="btn ghost sm" data-act="copyEv">نسخ البطاقة</button><button class="btn ghost sm" data-act="dlEv">تنزيل للطباعة</button><button class="btn ghost sm" data-act="dlEvAll">بطاقات الكل</button></div></div>`;
+ let h=`<div class="bar"><label class="f" style="flex:1 1 220px">الطالبة<select id="evSel">${stOpts(S.evSid)}</select></label><div class="bar"><button class="btn gold sm" data-act="printEv">طباعة التقرير</button><button class="btn ghost sm" data-act="copyEv">نسخ للإرسال</button><button class="btn ghost sm" data-act="printEvAll">تقارير الكل</button></div></div>`;
  if(!s)return h;
  const x=st(s.id,S.ym),ev=(mon(S.ym).ev[s.id])||{};
- h+=`<div class="ev" style="margin-top:14px"><div class="hd"><div class="org">بطاقة التقييم الشهري · ${ymLabel(S.ym)}</div><h3>${esc(s.name)}</h3><div class="sub" style="color:#cfdcd8">قسم ${SEC[secOf(s)]}${s.level?' · الحفظ: '+esc(s.level):''}${s.taj?' · التجويد: '+esc(s.taj):''}</div></div><div class="bd">
+ h+=`<div class="ev" style="margin-top:14px"><div class="hd"><div class="org">التقرير الشهري · ${ymLabel(S.ym)}</div><h3>${esc(s.name)}</h3><div class="sub" style="color:#cfdcd8">قسم ${SEC[secOf(s)]}${s.level?' · الحفظ: '+esc(s.level):''}${s.taj?' · التجويد: '+esc(s.taj):''}</div></div><div class="bd">
  <div class="kpi"><div><b>${x.p}</b><span>حضور</span></div><div><b style="color:${x.a>=ABS?'var(--a)':'inherit'}">${x.a}</b><span>غياب${x.e?` (+${x.e} عذر)`:''}</span></div><div><b>${x.rate==null?'—':Math.round(x.rate)+'%'}</b><span>نسبة الحضور</span></div>
  <div><b>${x.n}</b><span>مرات العرض</span></div><div><b>${fmt(x.pages)}</b><span>أوجه معروضة</span></div><div><b>${fmt(x.mis)}</b><span>متوسط الأخطاء</span></div></div>
  <div><div class="nm" style="margin-bottom:6px">العلامات من 20 · المعدل <span style="color:var(--gold)">${fmt(x.avg)}</span></div><div class="bars">${K.map((k,i)=>{const v=x.g[k];const ok=v!==''&&v!=null;return`<div class="brow"><span>${KL[i]}</span><div class="track"><i style="width:${ok?Math.max(0,Math.min(100,v/20*100)):0}%"></i></div><span class="num">${ok?esc(v):'—'}</span></div>`}).join('')}</div></div>
- <div><div class="nm">الهدف الأسبوعي</div><div>${s.goal?esc(s.goal):'<span class="note">لم يُحدَّد. يمكنك كتابته من تبويب الطالبات.</span>'}</div></div>
+ ${repDetail(s,S.ym)}
  <label class="f">ملاحظات الأستاذ<textarea id="evNote" placeholder="ما لاحظته على الطالبة هذا الشهر">${esc(ev.note||'')}</textarea></label>
  <label class="f">التوصية<select id="evRec"><option value="">اختر توصية</option>${opts(RECS,ev.rec)}</select></label>
  </div></div>`;
  return h}
+const AL2={p:'حاضرة',a:'غائبة',e:'معذورة'};
+function monthData(s,ym){
+ const att=Object.keys(S.att).filter(d=>d.startsWith(ym)&&(S.att[d]||{})[s.id]).sort().map(d=>({d,v:S.att[d][s.id]}));
+ const rec=(S.rec[ym]||[]).filter(x=>x.sid===s.id).sort((a,b)=>a.date.localeCompare(b.date));
+ const wks=thursOf(ym).map(d=>wkProg(s.id,d)).filter(Boolean);return{att,rec,wks}}
+function repPos(s,ym){const ij=secOf(s)==='ij',up=monEnd(ym);
+ if(ij){const x=lastPos(s.id,up);return x?{t:'وصلت في العرض إلى',v:posTxt(x),d:x.date}:null}
+ const x=grpLast(secOf(s),up);return x?{t:'وصل القسم في العرض الجماعي إلى',v:posTxt(x),d:x.d}:null}
+function repDetail(s,ym){const {att,rec,wks}=monthData(s,ym),ij=secOf(s)==='ij',ps=repPos(s,ym),gl=ij?[]:grpOf(secOf(s),ym);
+ return`<div><div class="nm" style="margin-bottom:6px">الحضور في الحصص</div>${att.length?`<div class="chipl">${att.map(o=>`<span class="${o.v}">${dshort(o.d)}: ${AL2[o.v]}</span>`).join('')}</div>`:'<p class="note">لم يُسجَّل حضور هذا الشهر.</p>'}</div>
+ <div><div class="nm" style="margin-bottom:6px">أهداف الأسبوع</div>${wks.length?wks.map(w=>`<div style="margin-bottom:6px">الخميس ${dshort(w.d)}: ${esc(w.t||'')}${wkBar(w)}</div>`).join(''):'<p class="note">لا أهداف مسجلة هذا الشهر.</p>'}</div>
+ ${ps?`<div class="posl">${ps.t}: <b>${esc(ps.v)}</b> <span class="note">(${dshort(ps.d)})</span></div>`:''}
+ ${(()=>{const m=ij&&misSum(rec);return m?`<div class="mtot"><span>أخطاء الحفظ هذا الشهر: <b>${m.H}</b></span><span>أخطاء التلاوة هذا الشهر: <b>${m.T}</b></span></div>`:''})()}
+ ${gl.length?`<div><div class="nm" style="margin-bottom:6px">العرض الجماعي</div><table class="rtab"><thead><tr><th>التاريخ</th><th>وصل القسم إلى</th><th>التقييم</th></tr></thead><tbody>${gl.map(x=>`<tr><td>${dshort(x.d)}</td><td>${esc(posTxt(x))}</td><td>${esc(x.grade||'—')}</td></tr>`).join('')}</tbody></table></div>`:''}
+ ${rec.length||ij?`<div><div class="nm" style="margin-bottom:6px">${ij?'العروض':'العروض الفردية'}</div>${rec.length?`<table class="rtab"><thead><tr><th>التاريخ</th><th>${ij?'وصلت إلى':'المقطع'}</th><th>${ij?'الأخطاء':'الأوجه'}</th><th>${ij?'التقييم':'الأخطاء'}</th><th>${ij?'نقاط الضعف':'التقدير'}</th></tr></thead><tbody>${rec.map(x=>ij?`<tr><td>${dshort(x.date)}</td><td>${esc(segTxt(x))}</td><td>${esc(misTxt(x)||'—')}</td><td>${esc(x.grade||'')}</td><td>${esc(weakTxt(x)||'—')}</td></tr>`:`<tr><td>${dshort(x.date)}</td><td>${esc(x.type)}: ${esc(segTxt(x))}</td><td>${esc(x.pages||'—')}</td><td>${x.mis!==''&&x.mis!=null?esc(x.mis):'—'}</td><td>${esc(x.grade||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="note">لا عروض مسجلة هذا الشهر.</p>'}</div>`:''}`}
 function evText(s,ym){const x=st(s.id,ym),ev=(mon(ym).ev[s.id])||{};
- return [`بطاقة التقييم الشهري – ${ymLabel(ym)}`,`الطالبة: ${s.name} (قسم ${SEC[secOf(s)]})`,`الحضور: ${x.p} · الغياب: ${x.a} · العذر: ${x.e}${x.rate!=null?` · النسبة ${Math.round(x.rate)}%`:''}`,`العرض: ${x.n} مرة · ${fmt(x.pages)} أوجه · متوسط الأخطاء ${fmt(x.mis)}`,`العلامات: `+K.map((k,i)=>`${KL[i]} ${x.g[k]!==''&&x.g[k]!=null?x.g[k]:'—'}`).join('، ')+` · المعدل ${fmt(x.avg)}/20`,s.goal?`الهدف الأسبوعي: ${s.goal}`:'',ev.note?`ملاحظات: ${ev.note}`:'',ev.rec?`التوصية: ${ev.rec}`:'','جمعية المشكاة الثقافية – قسم '+SEC[secOf(s)]].filter(Boolean).join('\n')}
+ return [`التقرير الشهري – ${ymLabel(ym)}`,`الطالبة: ${s.name} (قسم ${SEC[secOf(s)]})`,`الحضور: ${x.p} · الغياب: ${x.a} · العذر: ${x.e}${x.rate!=null?` · النسبة ${Math.round(x.rate)}%`:''}`,`العرض: ${x.n} مرة · ${fmt(x.pages)} أوجه · متوسط الأخطاء ${fmt(x.mis)}`,...(()=>{const p=repPos(s,ym);return p?[`${p.t}: ${p.v} (${dshort(p.d)})`]:[]})(),...(()=>{if(secOf(s)!=='ij')return[];const w=[...new Set(monthData(s,ym).rec.flatMap(r=>[...(r.weak||[]),r.weakTx].filter(Boolean)))];return w.length?['نقاط الضعف هذا الشهر: '+w.join('، ')]:[]})(),...(()=>{const m=secOf(s)==='ij'&&misSum(monthData(s,ym).rec);return m?[`أخطاء هذا الشهر: الحفظ ${m.H} · التلاوة ${m.T}`]:[]})(),`العلامات: `+K.map((k,i)=>`${KL[i]} ${x.g[k]!==''&&x.g[k]!=null?x.g[k]:'—'}`).join('، ')+` · المعدل ${fmt(x.avg)}/20`,...(()=>{const w=monthData(s,ym).wks;return w.length?['أهداف الأسبوع:',...w.map(x=>`- الخميس ${dshort(x.d)}: ${x.t||''}${x.t?' · ':''}${wkLine(x)}`)]:[]})(),ev.note?`ملاحظات: ${ev.note}`:'',ev.rec?`التوصية: ${ev.rec}`:'','جمعية المشكاة الثقافية – قسم '+SEC[secOf(s)]].filter(Boolean).join('\n')}
+function reportDoc(list,ym){
+ const body=list.map(s=>{const x=st(s.id,ym),ev=(mon(ym).ev[s.id])||{},{att,rec,wks}=monthData(s,ym),gv=k=>x.g[k]!==''&&x.g[k]!=null?esc(x.g[k]):'—',ij=secOf(s)==='ij',ps=repPos(s,ym),gl=ij?[]:grpOf(secOf(s),ym);
+  return`<section><h2>${esc(s.name)}</h2><p class="m">قسم ${SEC[secOf(s)]} · التقرير الشهري · ${ymLabel(ym)}</p>
+  <table><tr><th>الحضور</th><td>${x.p}</td><th>الغياب</th><td>${x.a}</td><th>العذر</th><td>${x.e}</td><th>النسبة</th><td>${x.rate==null?'—':Math.round(x.rate)+'%'}</td></tr>
+  <tr><th>مرات العرض</th><td>${x.n}</td><th>الأوجه</th><td>${fmt(x.pages)}</td><th>متوسط الأخطاء</th><td>${fmt(x.mis)}</td><th>المعدل /20</th><td><b>${fmt(x.avg)}</b></td></tr>
+  <tr>${K.map((k,i)=>`<th>${KL[i]}</th><td>${gv(k)}</td>`).join('')}</tr></table>
+  <h3>الحضور في الحصص</h3><p>${att.length?att.map(o=>`${dshort(o.d)}: ${AL2[o.v]}`).join(' · '):'—'}</p>
+  <h3>أهداف الأسبوع</h3>${wks.length?`<table><tr><th>الخميس</th><th>المطلوب</th><th>الإنجاز</th></tr>${wks.map(w=>`<tr><td>${dshort(w.d)}</td><td>${esc(w.t||'—')}</td><td>${esc(wkLine(w))}</td></tr>`).join('')}</table>`:'<p>—</p>'}
+  ${ps?`<p><b>${ps.t}:</b> ${esc(ps.v)} (${dshort(ps.d)})</p>`:''}
+  ${gl.length?`<h3>العرض الجماعي</h3><table><tr><th>التاريخ</th><th>وصل القسم إلى</th><th>التقييم</th></tr>${gl.map(g=>`<tr><td>${dshort(g.d)}</td><td>${esc(posTxt(g))}</td><td>${esc(g.grade||'—')}</td></tr>`).join('')}</table>`:''}
+  ${ij?`<h3>العروض</h3>${rec.length?`<table><tr><th>التاريخ</th><th>وصلت إلى</th><th>الأخطاء</th><th>التقييم</th><th>نقاط الضعف</th></tr>${rec.map(r=>`<tr><td>${dshort(r.date)}</td><td>${esc(segTxt(r))}</td><td>${esc(misTxt(r)||'—')}</td><td>${esc(r.grade||'')}</td><td>${esc(weakTxt(r)||'—')}</td></tr>`).join('')}</table>${(()=>{const m=misSum(rec),T=rec.flatMap(r=>(r.th||[]).map(t=>({d:r.date,...t})));return(m?`<p><b>مجموع الشهر:</b> أخطاء الحفظ ${m.H} · أخطاء التلاوة ${m.T}</p>`:'')+(T.length?`<h3>أخطاء كل ثمن</h3><table><tr><th>التاريخ</th><th>الثمن</th><th>أخطاء الحفظ</th><th>أخطاء التلاوة</th></tr>${T.map(t=>`<tr><td>${dshort(t.d)}</td><td>${esc(thLab(t.h,t.t))}</td><td>${esc(hasN(t.hf)?t.hf:'—')}</td><td>${esc(hasN(t.tl)?t.tl:'—')}</td></tr>`).join('')}</table>`:'')})()}`:'<p>—</p>'}`:rec.length?`<h3>العروض الفردية</h3><table><tr><th>التاريخ</th><th>النوع</th><th>المقطع</th><th>الأوجه</th><th>الأخطاء</th><th>التقدير</th></tr>${rec.map(r=>`<tr><td>${dshort(r.date)}</td><td>${esc(r.type)}</td><td>${esc(segTxt(r))}</td><td>${esc(r.pages||'—')}</td><td>${r.mis!==''&&r.mis!=null?esc(r.mis):'—'}</td><td>${esc(r.grade||'')}</td></tr>`).join('')}</table>`:''}
+  <p><b>ملاحظات الأستاذ:</b> ${esc(ev.note||'—')}</p><p><b>التوصية:</b> ${esc(ev.rec||'—')}</p><p class="sig">توقيع الأستاذ: ....................</p></section>`}).join('');
+ return`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>التقرير الشهري ${ymLabel(ym)}</title><style>body{font:15px/1.6 Tahoma,Arial,sans-serif;color:#111;margin:20px}header{border-bottom:3px solid #0f3b37;margin-bottom:16px}h1{margin:0;font-size:22px;color:#0f3b37}h3{margin:14px 0 6px;font-size:16px;color:#0f3b37}section{border:1px solid #bbb;border-radius:10px;padding:14px;margin-bottom:18px;page-break-after:always}section:last-child{page-break-after:auto}h2{margin:0;font-size:20px}.m{color:#555;margin:2px 0 10px}table{width:100%;border-collapse:collapse;margin-bottom:6px}th,td{border:1px solid #ccc;padding:5px;text-align:center}th{background:#eef3f2;font-weight:600}.sig{margin-top:18px;color:#444}.np{display:block;margin:0 0 16px;padding:10px 18px;font:inherit;border:0;border-radius:10px;background:#0f3b37;color:#fff;cursor:pointer}@media print{body{margin:0}.np{display:none}}</style></head><body><button class="np" onclick="print()">طباعة أو حفظ PDF</button><header><h1>جمعية المشكاة الثقافية – قسم ${SEC[S.sec]}</h1><p>التقرير الشهري · ${ymLabel(ym)}</p></header>${body}</body></html>`}
+function printDoc(html,fname){let w=null;try{w=window.open('','_blank')}catch(e){}
+ if(!w){save(fname,html);return}
+ w.document.open();w.document.write(html);w.document.close();try{w.focus();setTimeout(()=>{try{w.print()}catch(e){}},500)}catch(e){}}
 function cardsDoc(list,ym){
  const body=list.map(s=>{const x=st(s.id,ym),ev=(mon(ym).ev[s.id])||{};
   return`<section><h2>${esc(s.name)}</h2><p class="m">قسم ${SEC[secOf(s)]} · ${ymLabel(ym)}</p><table><tr><th>الحضور</th><td>${x.p}</td><th>الغياب</th><td>${x.a}</td><th>العذر</th><td>${x.e}</td></tr><tr><th>مرات العرض</th><td>${x.n}</td><th>الأوجه</th><td>${fmt(x.pages)}</td><th>متوسط الأخطاء</th><td>${fmt(x.mis)}</td></tr><tr>${K.map((k,i)=>`<th>${KL[i]}</th><td>${x.g[k]!==''&&x.g[k]!=null?esc(x.g[k]):'—'}</td>`).slice(0,3).join('')}</tr><tr><th>${KL[3]}</th><td>${x.g.d!==''&&x.g.d!=null?esc(x.g.d):'—'}</td><th>المعدل /20</th><td colspan="3"><b>${fmt(x.avg)}</b></td></tr></table>
@@ -423,7 +615,7 @@ function vHon(){
  <div class="hb"><h3>الأكثر عرضا</h3>${top(byRec,0,o=>o.x.n+' عرض')}</div>
  <div class="hb"><h3>الأعلى معدلا</h3>${top(byAvg,0,o=>fmt(o.x.avg)+' / 20')}</div>
  <div class="hb"><h3>حضور كامل</h3>${full.length?full.map(o=>`<div class="rank"><span class="nm">${esc(o.s.name)}</span><span class="v">${o.x.p} حصة</span></div>`).join(''):'<p class="note">لا أحد بعد هذا الشهر.</p>'}</div>
- <div class="hb"><h3>تنبيهات الغياب</h3>${warn.length?warn.map(o=>`<div class="rank"><span class="nm">${esc(o.s.name)}</span><span class="v" style="color:var(--a)">${o.x.a} غيابات</span></div>`).join(''):'<p class="note">لا طالبة تجاوزت '+ABS+' غيابات.</p>'}</div>
+ <div class="hb"><h3>تنبيهات الغياب</h3>${warn.length?warn.map(o=>`<div class="rank"><span class="nm">${esc(o.s.name)}${absBtn(o.s)}</span><span class="v" style="color:var(--a)">${o.x.a} غيابات</span></div>`).join(''):'<p class="note">لا طالبة تجاوزت '+ABS+' غيابات.</p>'}</div>
  </div><div class="bar" style="margin-top:14px"><button class="btn ghost sm" data-act="copyHon">نسخ لوحة الشرف</button></div>`}
 function honText(){const L=vis().map(s=>({s,x:st(s.id,S.ym)}));
  const r=L.filter(o=>o.x.n).sort((a,b)=>b.x.n-a.x.n).slice(0,3),g=L.filter(o=>o.x.avg!=null).sort((a,b)=>b.x.avg-a.x.avg).slice(0,3),f=L.filter(o=>o.x.p&&!o.x.a&&!o.x.e);
@@ -432,17 +624,17 @@ function honText(){const L=vis().map(s=>({s,x:st(s.id,S.ym)}));
 /* students */
 function vSt(){
  const L=vis();
- let h=`<div class="bar" style="justify-content:space-between"><p class="note">${L.length} طالبة في قسم ${SEC[S.sec]}. اضغط «الاستمارة» لملء بيانات الطالبة أو تغيير هدفها الأسبوعي.</p><button class="btn gold" data-act="addSt">إضافة طالبة</button></div><ul class="list" style="margin-top:12px">`;
+ let h=`<div class="bar" style="justify-content:space-between"><p class="note">${L.length} طالبة في قسم ${SEC[S.sec]}. اضغط «الاستمارة» لملء بيانات الطالبة. هدف كل أسبوع تكتبه في تبويب «هدف الأسبوع».</p><button class="btn gold" data-act="addSt">إضافة طالبة</button></div><ul class="list" style="margin-top:12px">`;
  if(!S.students.length)h+=`<li class="empty"><h3>ابدأ بإضافة طالباتك</h3><p class="note">الاسم يكفي، والباقي اختياري.</p></li>`;
  for(const s of L){const x=st(s.id,S.ym);
-  h+=`<li class="item"><div><div class="nm">${nameTag(s)}${x.a>=ABS?`<span class="alert">${x.a} غيابات</span>`:''}</div><div class="sub">${s.phone?esc(s.phone)+' · ':''}${s.level?'الحفظ: '+esc(s.level)+' · ':''}${s.taj?'التجويد: '+esc(s.taj)+' · ':''}${x.n} عرض هذا الشهر</div>${s.goal?`<div class="sub">الهدف الأسبوعي: ${esc(s.goal)}</div>`:''}</div><button class="btn ghost sm" data-act="editSt" data-id="${esc(s.id)}">الاستمارة</button></li>`}
+  h+=`<li class="item"><div><div class="nm">${nameTag(s)}${x.a>=ABS?`<span class="alert">${x.a} غيابات</span>${absBtn(s)}`:''}</div><div class="sub">${s.phone?esc(s.phone)+' · ':''}${s.level?'الحفظ: '+esc(s.level)+' · ':''}${s.taj?'التجويد: '+esc(s.taj)+' · ':''}${x.n} عرض هذا الشهر</div>${(p=>p?`<div class="sub">${S.sec==='ij'?'وصلت إلى':'العرض الجماعي'}: ${esc(posTxt(p))}</div>`:'')(S.sec==='ij'?lastPos(s.id):null)}${(w=>w?`<div class="sub">هدف الخميس ${dshort(w.d)}: ${esc(w.t||fmt(w.pg)+' أوجه')} · ${esc(wkLine(w))}</div>`:'')(wkCur(s.id).cur)}</div><button class="btn ghost sm" data-act="editSt" data-id="${esc(s.id)}">الاستمارة</button></li>`}
  return h+'</ul>'}
 const YN=['','نعم','لا'];
 const F=[
  ['المعلومات الشخصية',[['name','الاسم واللقب','text',{req:1,full:1}],['pubName','الاسم الذي يظهر في صفحة الطالبات','text',{ph:'مثال: الاسم الأول فقط'}],['sec','القسم','sel',{o:[['ta','التأهيل للإجازة'],['ij','الإجازة']]}],['birth','تاريخ ومكان الميلاد','text'],['addr','مكان الإقامة','text'],['phone','رقم الهاتف','tel'],['marital','الحالة الاجتماعية','text'],['job','المهنة أو التخصص الدراسي','text']]],
  ['المسار القرآني',[['hifzDur','مدة حفظ القرآن','text'],['khatmYear','سنة ختم القرآن','text'],['amount','مقدار الحفظ حاليا','sel',{o:['','القرآن كاملا','أكثر من نصف القرآن','أقل من نصف القرآن']}],['sard','سبق لها سرد القرآن','sel',{o:YN}],['sardN','عدد مرات السرد','text'],['level','مستوى ضبط الحفظ','sel',{o:['','ممتاز','جيد جدا','جيد','يحتاج إلى تقوية']}]]],
  ['التأهيل في التجويد والقراءات',[['taj','مستوى التجويد (ورش من طريق الأزرق)','sel',{o:['','مبتدئ','متوسط','متقدم','متقن']}],['tajText','متن التجويد المدروس','text'],['ijz','إجازة قرآنية سابقة','sel',{o:YN}],['ijzD','الرواية والشيخ المجيز','text'],['asb','اطلاع على طريق الأصبهاني ورواية قالون','sel',{o:YN}],['needs','جوانب تحتاج إلى تأهيل','chk',{o:['تصحيح التلاوة','ضبط الحفظ','أصول الرواية'],full:1}]]],
- ['الالتزام والبرنامج الدراسي',[['reg','تلتزم بالحضور المنتظم','sel',{o:YN}],['daily','تخصص وقتا يوميا للمراجعة','sel',{o:YN}],['aim','هدفها من الالتحاق بالقسم','text',{full:1}],['goal','الهدف الأسبوعي','text',{full:1,ph:'مثال: حفظ وجهين ومراجعة حزب'}]]],
+ ['الالتزام والبرنامج الدراسي',[['reg','تلتزم بالحضور المنتظم','sel',{o:YN}],['daily','تخصص وقتا يوميا للمراجعة','sel',{o:YN}],['aim','هدفها من الالتحاق بالقسم','text',{full:1}]]],
  ['خاص بالإدارة والمشرف العلمي',[['start','تاريخ التسجيل','date'],['sugg','المستوى المقترح','text'],['notes','ملاحظات الشيخ المشرف','area',{full:1}]]]];
 const FL=F.flatMap(x=>x[1]);
 function fld([k,l,t,o],s){o=o||{};const v=s[k],w=o.full?' style="grid-column:1/-1"':'',id='f_'+k;
@@ -465,7 +657,12 @@ function buildPub(){const L=vis().map(s=>({s,x:st(s.id,S.ym)}));const cur=pubOf(
   rec:L.filter(o=>o.x.n).sort((a,b)=>b.x.n-a.x.n||b.x.pages-a.x.pages).slice(0,3).map(o=>({nm:pubName(o.s),n:o.x.n})),
   avg:L.filter(o=>o.x.avg!=null).sort((a,b)=>b.x.avg-a.x.avg).slice(0,3).map(o=>pubName(o.s)),
   full:L.filter(o=>o.x.p&&!o.x.a&&!o.x.e).map(o=>pubName(o.s)),at:new Date().toISOString()}}
-function vStudent(p){
+function myWk(){if(S.role!=='student'||!S.me||!S.me.wk)return'';const {cur,prev}=S.me.wk;if(!cur)return'';
+ return`<div class="mywk"><h2>هدفك ليوم الخميس ${esc(dshort(cur.d))}</h2>${cur.t?`<div class="big">${esc(cur.t)}</div>`:''}${cur.pg?`<div class="note">${esc(fmt(cur.pg))} أوجه</div>`:''}${wkBar(cur)}${prev?`<p class="note" style="margin-top:10px">الأسبوع الماضي (${esc(dshort(prev.d))}): ${esc(prev.t||'')}${prev.t?' · ':''}${esc(wkLine(prev))}</p>`:''}</div>`}
+function myPos(){const p=S.role==='student'&&S.me&&S.me.pos;if(!p||!posTxt(p))return'';
+ return`<div class="mywk">${!p.g&&lampDone(p)!=null?`<div class="lampbox">${lampSvg(p,110)}<div class="lampcap">${lampCap(p)}</div></div>`:''}<h2>${p.g?'وصل القسم في العرض الجماعي إلى':'وصلتِ في العرض إلى'}</h2><div class="big">${esc(posTxt(p))}</div><p class="note">الخميس ${esc(dshort(p.d))}${p.grade?' · التقييم: '+esc(p.grade):''}${hasMis2(p)?'':p.mis!==''&&p.mis!=null?' · الأخطاء: '+esc(p.mis):''}</p>${hasMis2(p)?`<div class="mtot"><span>أخطاء الحفظ: <b>${esc(hasN(p.misH)?p.misH:'—')}</b></span><span>أخطاء التلاوة: <b>${esc(hasN(p.misT)?p.misT:'—')}</b></span></div>`:''}${p.th&&p.th.length?`<table class="thtab"><thead><tr><th>الثمن</th><th>الحفظ</th><th>التلاوة</th></tr></thead><tbody>${p.th.map(r=>`<tr><td>${esc(thLab(r.h,r.t))}</td><td>${esc(hasN(r.hf)?r.hf:'—')}</td><td>${esc(hasN(r.tl)?r.tl:'—')}</td></tr>`).join('')}</tbody></table>`:''}${p.mo?`<p class="note" style="margin-top:8px">مجموع أخطاء ${esc(ymLabel(p.mo.ym))}: الحفظ ${esc(p.mo.H)} · التلاوة ${esc(p.mo.T)}</p>`:''}${p.weak?`<p style="margin-top:8px"><b>نقاط تحتاج إلى عناية:</b> ${esc(p.weak)}</p>`:''}</div>`}
+function vStudent(p){return myPos()+myWk()+vStudentBoard(p)}
+function vStudentBoard(p){
  if(!p||!p.ym)return`<div class="empty"><h3>مرحبا بكنّ</h3><p class="note">${'لم يُنشر شيء في لوحة قسم '+SEC[S.sec]+' بعد.'}</p></div>`;
  const lab=/^\d{4}-\d{2}$/.test(p.ym)?ymLabel(p.ym):'';
  const rk=(arr,f)=>arr.length?arr.map((o,i)=>`<div class="rank"><span class="md r${i+1}">${i+1}</span><span class="nm">${esc(f?o.nm:o)}</span>${f?`<span class="v">${esc(o.n)} عرض</span>`:''}</div>`).join(''):'<p class="note">لا أحد بعد.</p>';
@@ -476,7 +673,7 @@ function vStudent(p){
  ${p.at?`<p class="note" style="margin-top:14px">آخر تحديث: ${esc(dshort(String(p.at).slice(0,10)))}</p>`:''}`}
 function vPub(){
  const p=pubOf(S.sec)||{};const d=S.pubDraft[S.sec]||(S.pubDraft[S.sec]={ann:p.ann||'',sched:p.sched||''});
- return`<div class="card"><h3>صفحة طالبات قسم ${SEC[S.sec]}</h3><p class="note">لكل قسم صفحته. كل طالبة تدخل إلى رابط المنصة بحساب Google، فترى صفحة قسمها فقط: إعلانك ومواعيد الحصص وحصيلة القسم ولوحة الشرف بالأسماء المختصرة. لا يرين الهواتف ولا الاستمارات ولا العلامات ولا الغيابات. تظهر لهن الصفحة كما هي عند آخر ضغطة على «نشر».</p><p class="note">لتفعيل حساب طالبة، أضف بريدها وقسمها من تبويب «الوصول».</p>
+ return`<div class="card"><h3>صفحة طالبات قسم ${SEC[S.sec]}</h3><p class="note">لكل قسم صفحته. كل طالبة تدخل إلى رابط المنصة بحساب Google، فترى صفحة قسمها فقط: إعلانك ومواعيد الحصص وحصيلة القسم ولوحة الشرف بالأسماء المختصرة. لا يرين الهواتف ولا الاستمارات ولا العلامات ولا الغيابات. وترى كل طالبة هدفها الأسبوعي ونسبة إنجازه وحدها، إذا ربطت بريدها باستمارتها في تبويب «الوصول». تظهر لهن الصفحة كما هي عند آخر ضغطة على «نشر».</p><p class="note">لتفعيل حساب طالبة، أضف بريدها وقسمها من تبويب «الوصول».</p>
  <div class="grid" style="margin-top:10px"><label class="f" style="grid-column:1/-1">إعلان للطالبات<textarea id="pubAnn" placeholder="مثال: لا حصة يوم الجمعة القادم">${esc(d.ann)}</textarea></label>
  <label class="f" style="grid-column:1/-1">مواعيد الحصص<textarea id="pubSched" placeholder="مثال: السبت والثلاثاء من 9 إلى 11 صباحا">${esc(d.sched)}</textarea></label></div>
  <div class="bar" style="margin-top:10px"><button class="btn gold" data-act="pubNow">نشر لوحة ${ymLabel(S.ym)}</button><span class="note">${p.at?'آخر نشر: '+esc(dshort(String(p.at).slice(0,10))):'لم يُنشر شيء بعد'}</span></div></div>
@@ -488,17 +685,18 @@ function vAcc(){
  const L=S.members.filter(m=>m.sec===S.sec).sort((a,b)=>(a.name||a.id).localeCompare(b.name||b.id,'ar')),o=S.members.length-L.length;
  let h=`<div class="card"><h3>إضافة طالبة إلى قسم ${SEC[S.sec]}</h3><p class="note">اطلب من الطالبة بريد Gmail الذي تدخل به، ثم أضفه هنا. بعد ذلك تدخل إلى رابط المنصة فترى صفحة قسمها فقط، ولا تستطيع تعديل شيء.</p>
  <form id="accF" class="grid" style="margin-top:10px"><label class="f" style="grid-column:1/-1">البريد<input id="aMail" type="email" dir="ltr" inputmode="email" autocomplete="off" placeholder="name@gmail.com" required></label>
+ <label class="f" style="grid-column:1/-1">الطالبة في المنصة (لترى هدفها الأسبوعي)<select id="aSid"><option value="">بدون ربط</option>${sorted().map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${SEC[secOf(s)]}</option>`).join('')}</select></label>
  <label class="f">الاسم (اختياري)<input id="aName"></label><label class="f">القسم<select id="aSec"><option value="ta"${S.sec==='ta'?' selected':''}>التأهيل للإجازة</option><option value="ij"${S.sec==='ij'?' selected':''}>الإجازة</option></select></label>
  <div class="bar" style="grid-column:1/-1"><button class="btn gold" type="submit">إضافة</button></div></form></div>
  <h2>طالبات لهن حق الدخول إلى قسم ${SEC[S.sec]} (${L.length})</h2>${o?`<p class="note">وفي القسم الآخر ${o}.</p>`:''}<ul class="list">`;
  if(!L.length)h+='<li class="note">لا أحد بعد.</li>';
- for(const m of L)h+=`<li class="item mem"><div><div class="nm">${esc(m.name||'—')}</div><div class="em sub">${esc(m.id)}</div></div><div class="acts"><button class="lnk" data-act="mvMem" data-id="${esc(m.id)}">نقل إلى ${SEC[S.sec==='ta'?'ij':'ta']}</button><button class="lnk" data-act="askDelMem" data-id="${esc(m.id)}">إزالة</button></div></li>`;
+ for(const m of L)h+=`<li class="item mem"><div><div class="nm">${esc(m.name||'—')}</div><div class="em sub">${esc(m.id)}</div><div class="sub">${m.sid&&byId(m.sid)?'مربوطة باستمارة '+esc(byId(m.sid).name):'غير مربوطة باستمارة، فلا ترى هدفها الأسبوعي'}</div></div><div class="acts"><button class="lnk" data-act="mvMem" data-id="${esc(m.id)}">نقل إلى ${SEC[S.sec==='ta'?'ij':'ta']}</button><button class="lnk" data-act="askDelMem" data-id="${esc(m.id)}">إزالة</button></div></li>`;
  return h+`</ul><p class="note" style="margin-top:14px">أنت داخل بصفة مشرف بالبريد <span dir="ltr">${esc(S.email)}</span>. صلاحية المشرف محددة في قواعد الحماية في Firebase، ولا تُمنح من هنا.</p>`}
 function addMember(ev){ev.preventDefault();if(!canWrite('members'))return;
- const em=$('#aMail').value.trim().toLowerCase(),nm=$('#aName').value.trim(),sec=$('#aSec').value==='ij'?'ij':'ta';
+ const em=$('#aMail').value.trim().toLowerCase(),sid=$('#aSid').value,st0=sid&&byId(sid),nm=$('#aName').value.trim()||(st0?st0.name:''),sec=st0?secOf(st0):($('#aSec').value==='ij'?'ij':'ta');
  if(!EMRE.test(em)){toast('اكتب بريدا صحيحا');return}
  if(em===S.email){toast('هذا بريدك أنت، وأنت المشرف');return}
- const old=S.members.find(m=>m.id===em),d={sec,name:nm||old?.name||'',added:old?.added||new Date().toISOString()};
+ const old=S.members.find(m=>m.id===em),d={sec,name:nm||old?.name||'',added:old?.added||new Date().toISOString(),sid:sid||old?.sid||''};if(d.sid)d.wk=wkCur(d.sid);
  S.members=[...S.members.filter(m=>m.id!==em),{id:em,...d}];put('members/'+em,d);toast((old?'تم تحديث ':'تمت إضافة ')+em+' إلى قسم '+SEC[sec]);render(true)}
 const gateLogos=()=>`<div class="two"><img src="${LOGO_T}" alt="شعار قسم التأهيل للإجازة"><img class="sq" src="${LOGO_I}" alt="شعار قسم الإجازة"></div>`;
 function vGate(){const r=S.role;
@@ -506,7 +704,7 @@ function vGate(){const r=S.role;
  if(r==='config')return`<div class="gate"><h3>المنصة لم تُضبط بعد</h3><p class="note">افتح ملف config.js وضع فيه إعدادات مشروعك في Firebase، كما في ملف الخطوات المرفق.</p></div>`;
  if(r==='error')return`<div class="gate"><h3>تعذّر الاتصال</h3><p class="note">${esc(S.err||'تحقق من الإنترنت ثم أعد المحاولة.')}</p><button class="btn gold" data-act="reload">إعادة المحاولة</button></div>`;
  if(r==='pending')return`<div class="gate">${gateLogos()}<h3>حسابك لم يُفعَّل بعد</h3><p>أرسلي هذا البريد إلى الأستاذ ليضيفك إلى قسمك:</p><div class="mail">${esc(S.email)}</div><button class="btn gold" data-act="copyMail">نسخ البريد</button><p class="note" style="margin-top:12px">تفتح صفحتك هنا وحدها بعد أن يضيفك، دون حاجة إلى إعادة الدخول.</p></div>`;
- return`<div class="gate">${gateLogos()}<h3>مرحبا بكنّ</h3><p class="note">ادخلي بحساب Google الذي أعطيت بريده للأستاذ.</p><button class="btn gbtn" data-act="signIn"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>الدخول بحساب Google</button><p class="note" style="margin-top:14px">إن وصلك الرابط في واتساب، افتحيه في متصفح Chrome، لأن Google لا تسمح بالدخول من داخل التطبيقات.</p></div>`}
+ return`<div class="gate">${gateLogos()}<h3>مرحبا بكنّ</h3><p class="note">ادخلي بحساب Google الذي أعطيت بريده للأستاذ.</p><button class="btn gbtn" data-act="signIn"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>الدخول بحساب Google</button><p class="note" style="margin-top:14px">إن وصلك الرابط في تلجرام، افتحيه في متصفح Chrome، لأن Google لا تسمح بالدخول من داخل التطبيقات.</p></div>`}
 
 /* modal */
 function openModal(h){$('#modal').innerHTML=h;$('#ov').classList.add('open')}
@@ -515,7 +713,13 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeModal()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 
 /* copy & download */
-async function copy(t){try{await navigator.clipboard.writeText(t);toast('تم النسخ، يمكنك لصقه في واتساب')}catch(e){openModal(`<h3>انسخ النص</h3><textarea style="min-height:240px" readonly>${esc(t)}</textarea><div class="mrow"><button class="btn ghost" data-act="close">إغلاق</button></div>`)}}
+const absBtn=s=>` <button class="lnk absb" data-act="absMsg" data-id="${esc(s.id)}">رسالة الغياب</button>`;
+function absDates(sid,ym){return Object.keys(S.att).filter(d=>d.startsWith(ym)&&(S.att[d]||{})[sid]==='a').sort()}
+function absText(s,ym){const dd=absDates(s.id,ym),allThu=dd.every(d=>new Date(d+'T12:00').getDay()===4),ds=dd.map(d=>allThu?dshort(d):dayName(d)+' '+dshort(d)),pre=(dd.length===1?'حصة ':dd.length===2?'حصتي ':'حصص ')+(allThu?'الخميس ':'');
+ return['السلام عليكم ورحمة الله وبركاته،',`الأخت الكريمة ${s.name}، حفظكِ الله.`,`افتقدناكِ في ${pre}${ds.join(' و')}، ونسأل الله أن تكوني بخير وعافية.`,'نذكّركِ بلطف أن المواظبة على الحصص تعين على ثبات الحفظ وتقدّم العرض، ومكانكِ بيننا محفوظ.','إن كان لكِ عذر فأخبرينا به، وننتظركِ يوم الخميس القادم إن شاء الله.',`جمعية المشكاة الثقافية – قسم ${SEC[secOf(s)]}`].join('\n')}
+function absModal(s){const t=absText(s,S.ym);
+ openModal(`<h3>رسالة غياب إلى ${esc(s.name)}</h3><p class="note">نص جاهز يمكنك تعديله قبل نسخه. المنصة لا ترسل شيئا بنفسها.</p><textarea id="absTx" style="min-height:220px">${esc(t)}</textarea><div class="mrow"><button class="btn gold" data-act="absCopy">نسخ النص</button><button class="btn" data-act="absTg">مشاركة في تلجرام</button><button class="btn ghost" data-act="close">إغلاق</button></div>`)}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('تم النسخ، يمكنك لصقه في تلجرام')}catch(e){openModal(`<h3>انسخ النص</h3><textarea style="min-height:240px" readonly>${esc(t)}</textarea><div class="mrow"><button class="btn ghost" data-act="close">إغلاق</button></div>`)}}
 function save(filename,data){
  try{const b=data instanceof Blob?data:new Blob([data],{type:'text/html;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');
   a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('تم التنزيل')}
@@ -530,7 +734,11 @@ async function exportXlsx(){
   const AL={p:'ح',a:'غ',e:'م'};
   sh.push(['الحضور',[['الاسم',...days.map(d=>d.slice(8)+'/'+d.slice(5,7)),'حضور','غياب','عذر','النسبة'],...L.map(s=>{const x=st(s.id,ym);return[s.name,...days.map(d=>AL[(S.att[d]||{})[s.id]]||''),x.p,x.a,x.e,x.rate==null?'':Math.round(x.rate)+'%']}),[],['ح = حاضرة، غ = غائبة، م = معذورة']]]);
   const ids=new Set(L.map(s=>s.id));
-  sh.push(['العرض',[['التاريخ','الطالبة','النوع','الرواية','من','إلى','الأوجه','الأخطاء','التقدير','ملاحظة'],...(S.rec[ym]||[]).filter(x=>ids.has(x.sid)).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,byId(x.sid)?.name||'',x.type,x.riw||'',x.from,x.to,x.pages===''?'':+x.pages,x.mis===''?'':+x.mis,x.grade,x.note])]]);
+  sh.push(['العرض',[['التاريخ','الطالبة','النوع','الرواية','من','إلى','الحزب','الثمن','الآية','الأوجه','الأخطاء','أخطاء الحفظ','أخطاء التلاوة','التقدير','نقاط الضعف','ملاحظة'],...(S.rec[ym]||[]).filter(x=>ids.has(x.sid)).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,byId(x.sid)?.name||'',x.type,x.riw||'',x.from||'',x.to||'',x.hizb?+x.hizb:'',x.thumn?+x.thumn:'',x.aya||'',x.pages===''||x.pages==null?'':+x.pages,x.mis===''||x.mis==null?'':+x.mis,hasN(x.misH)?+x.misH:'',hasN(x.misT)?+x.misT:'',x.grade,weakTxt(x),x.note||''])]]);
+  if(S.sec==='ij'){const T=(S.rec[ym]||[]).filter(x=>ids.has(x.sid)).sort((a,b)=>a.date.localeCompare(b.date)).flatMap(x=>(x.th||[]).map(t=>[x.date,byId(x.sid)?.name||'',t.h,t.t,(thm(t.h,t.t)||{}).n||'',hasN(t.hf)?+t.hf:'',hasN(t.tl)?+t.tl:'']));if(T.length)sh.push(['أخطاء الأثمان',[['التاريخ','الطالبة','الحزب','الثمن','بداية الثمن','أخطاء الحفظ','أخطاء التلاوة'],...T]])}
+  if(S.sec==='ij')sh.push(['أين وصلت',[['الطالبة','الحزب','الثمن','الآية','تاريخ آخر عرض','نقاط الضعف'],...L.map(s=>{const x=lastPos(s.id,monEnd(ym));return x?[s.name,x.hizb?+x.hizb:'',x.thumn?+x.thumn:'',x.aya||'',x.date,weakTxt(x)]:[s.name,'','','','','']})]]);
+  else{const G=grpOf(S.sec,ym);if(G.length)sh.push(['العرض الجماعي',[['التاريخ','الحزب','الثمن','الآية','التقييم','ملاحظة'],...G.map(g=>[g.d,g.hizb?+g.hizb:'',g.thumn?+g.thumn:'',g.aya||'',g.grade||'',g.note||''])]])}
+  sh.push(['هدف الأسبوع',[['الاسم',...thursOf(ym).flatMap(d=>['الخميس '+d.slice(8)+'/'+d.slice(5,7),'الإنجاز'])],...L.map(s=>[s.name,...thursOf(ym).flatMap(d=>{const w=wkProg(s.id,d);return w?[w.t||(w.pg?w.pg+' أوجه':''),wkLine(w)]:['','']})])]]);
   sh.push(['العلامات',[['الاسم',...KL,'المعدل /20'],...L.map(s=>{const x=st(s.id,ym);return[s.name,...K.map(k=>x.g[k]===''||x.g[k]==null?'':+x.g[k]),x.avg==null?'':Math.round(x.avg*100)/100]})]]);
   sh.push(['التقييم',[['الاسم','القسم','الحضور','الغياب','العذر','مرات العرض','الأوجه','متوسط الأخطاء','المعدل','ملاحظات الأستاذ','التوصية'],...L.map(s=>{const x=st(s.id,ym),ev=mon(ym).ev[s.id]||{};return[s.name,SEC[secOf(s)],x.p,x.a,x.e,x.n,x.pages,x.mis==null?'':Math.round(x.mis*100)/100,x.avg==null?'':Math.round(x.avg*100)/100,ev.note||'',ev.rec||'']})]]);
   const wb=X.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
@@ -543,8 +751,8 @@ async function exportXlsx(){
 /* ---------- events ---------- */
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.tab;S.editRec=null;snap();render(true);scrollTo({top:Math.min(scrollY,$('header').offsetHeight)})});
 $('#secChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.dataset.sec===S.sec)return;S.sec=b.dataset.sec;S.editRec=null;S.recSid='';S.evSid='';toHash();snap();render(true)});
-$('#mPrev').addEventListener('click',()=>{S.ym=shiftYm(S.ym,-1);snap();render(true)});
-$('#mNext').addEventListener('click',()=>{S.ym=shiftYm(S.ym,1);snap();render(true)});
+$('#mPrev').addEventListener('click',()=>{S.ym=shiftYm(S.ym,-1);S.date=thuFor(S.ym);snap();render(true)});
+$('#mNext').addEventListener('click',()=>{S.ym=shiftYm(S.ym,1);S.date=thuFor(S.ym);snap();render(true)});
 $('#xlsBtn').addEventListener('click',exportXlsx);
 $('#outBtn').addEventListener('click',()=>signOutNow());
 $('#prevBtn').addEventListener('click',()=>{S.preview=true;S.pubPreviewKey=null;render(true);scrollTo({top:0})});
@@ -559,7 +767,7 @@ document.addEventListener('click',e=>{
   else if(a==='copyMail')copy(S.email);
   else if(a==='askDelMem'){openModal(`<h3>إزالة هذا البريد؟</h3><p class="em" dir="ltr">${esc(id)}</p><p>لن تستطيع صاحبته فتح صفحة القسم بعد الآن.</p><div class="mrow"><button class="btn red" data-act="delMem" data-id="${esc(id)}">نعم، أزله</button><button class="btn ghost" data-act="close">إلغاء</button></div>`)}
   else if(a==='delMem'){if(!canWrite('members'))return;S.members=S.members.filter(m=>m.id!==id);db.doc('members/'+id).delete().catch(fail);closeModal();toast('تمت الإزالة');render(true)}
-  else if(a==='mvMem'){if(!canWrite('members'))return;const m=S.members.find(x=>x.id===id);if(!m)return;const d={sec:m.sec==='ij'?'ta':'ij',name:m.name||'',added:m.added||new Date().toISOString()};S.members=S.members.map(x=>x.id===id?{id,...d}:x);put('members/'+id,d);toast('نُقلت إلى قسم '+SEC[d.sec]);render(true)}
+  else if(a==='mvMem'){if(!canWrite('members'))return;const m=S.members.find(x=>x.id===id);if(!m)return;const {id:_i,...rest}=m,d={...rest,sec:m.sec==='ij'?'ta':'ij',name:m.name||'',added:m.added||new Date().toISOString()};S.members=S.members.map(x=>x.id===id?{id,...d}:x);put('members/'+id,d);toast('نُقلت إلى قسم '+SEC[d.sec]);render(true)}
  else if(a==='exitPrev'){S.preview=false;render(true)}
  else if(a==='addSt'){if(canWrite('students'))stForm()}
  else if(a==='editSt')stForm(byId(id));
@@ -569,11 +777,22 @@ document.addEventListener('click',e=>{
   put('students/'+nid,doc);closeModal();toast(id?'تم حفظ الاستمارة':'تمت إضافة '+f.name);render(true)}
  else if(a==='askDelSt'){const s=byId(id);openModal(`<h3>حذف ${esc(s?.name)}؟</h3><p>ستُحذف الطالبة من القائمة. يبقى سجل عرضها القديم محفوظا لكنه لن يظهر.</p><div class="mrow"><button class="btn red" data-act="delSt" data-id="${esc(id)}">نعم، احذفها</button><button class="btn ghost" data-act="close">إلغاء</button></div>`)}
  else if(a==='delSt'){if(!canWrite('students'))return;S.students=S.students.filter(x=>x.id!==id);db.doc('students/'+id).delete().catch(fail);closeModal();toast('تم الحذف');render(true)}
+ else if(a==='thu'){S.date=id;S.ym=ymOf(id);snap();render(true)}
+ else if(a==='wkd'){S.wd=id;S.ym=ymOf(id);render(true)}
+ else if(a==='wkCopyPrev'){if(!canWrite('wk'))return;const pv=S.wk[addDays(S.wd,-7)]||{},cur=S.wk[S.wd]||(S.wk[S.wd]={});let n=0;vis().forEach(s=>{const g=cur[s.id]||{},o=pv[s.id];if(o&&(o.t||+o.pg)&&!g.t&&!(+g.pg)){cur[s.id]={t:o.t||'',pg:o.pg??''};n++}});if(!n){toast('لا أهداف في الخميس السابق لنسخها');return}saveWk(S.wd);toast('نُسخت '+n+' أهداف');render(true)}
+ else if(a==='printEv'){const s=byId(S.evSid);if(s)printDoc(reportDoc([s],S.ym),`تقرير-${s.name}-${S.ym}.html`)}
+ else if(a==='printEvAll'){printDoc(reportDoc(vis(),S.ym),`تقارير-${S.ym}.html`)}
  else if(a==='allP'){if(!canWrite('att'))return;const day={...(S.att[S.date]||{})};vis().forEach(s=>{if(!day[s.id])day[s.id]='p'});S.att[S.date]=day;put('att/'+S.date,{m:day});render(true)}
  else if(a==='editRec'){const it=(S.rec[S.ym]||[]).find(x=>x.id===id);if(it){S.editRec=it;render(true);scrollTo({top:$('nav').offsetTop})}}
+ else if(a==='absMsg'){const s=byId(id);if(s)absModal(s)}
+ else if(a==='absCopy'){const t=$('#absTx');if(t)copy(t.value)}
+ else if(a==='absTg'){const t=$('#absTx');if(!t)return;const u='https://t.me/share/url?url='+encodeURIComponent(location.origin+location.pathname)+'&text='+encodeURIComponent(t.value);let w=null;try{w=window.open(u,'_blank')}catch(e){}if(w){try{w.opener=null}catch(e){}}else location.href=u}
+ else if(a==='editGrp'){S.gd=id;render(true);window.scrollTo(0,0)}
+ else if(a==='delGrp'){openModal(`<h3>حذف العرض الجماعي؟</h3><p>${esc(dshort(id))} · ${esc(posTxt((S.grp[id]||{})[S.sec]))}</p><div class="mrow"><button class="btn red" data-act="delGrpOk" data-id="${esc(id)}">حذف</button><button class="btn ghost" data-act="close">إلغاء</button></div>`)}
+ else if(a==='delGrpOk'){if(!canWrite('grp'))return;const o={...(S.grp[id]||{})};delete o[S.sec];S.grp[id]=o;put('grp/'+id,o);closeModal();syncMembers();render(true)}
  else if(a==='cancelRec'){S.editRec=null;render(true)}
  else if(a==='delRec'){const it=(S.rec[S.ym]||[]).find(x=>x.id===id),s=it&&byId(it.sid);openModal(`<h3>حذف هذا العرض؟</h3><p>${esc(s?.name||'')} · ${it?dshort(it.date):''} · ${esc(it?.from||'')}</p><div class="mrow"><button class="btn red" data-act="delRecOk" data-id="${esc(id)}">حذف</button><button class="btn ghost" data-act="close">إلغاء</button></div>`)}
- else if(a==='delRecOk'){if(!canWrite('rec'))return;S.rec[S.ym]=(S.rec[S.ym]||[]).filter(x=>x.id!==id);put('rec/'+S.ym,{items:S.rec[S.ym]});closeModal();render(true)}
+ else if(a==='delRecOk'){if(!canWrite('rec'))return;S.rec[S.ym]=(S.rec[S.ym]||[]).filter(x=>x.id!==id);put('rec/'+S.ym,{items:S.rec[S.ym]});closeModal();syncMembers();render(true)}
  else if(a==='copyEv'){const s=byId(S.evSid);if(s)copy(evText(s,S.ym))}
  else if(a==='dlEv'){const s=byId(S.evSid);if(s)save(`تقييم-${s.name}-${S.ym}.html`,cardsDoc([s],S.ym))}
  else if(a==='dlEvAll'){save(`بطاقات-التقييم-${S.ym}.html`,cardsDoc(vis(),S.ym))}
@@ -588,6 +807,8 @@ main.addEventListener('change',e=>{const t=e.target;
  else if(t.id==='evRec'){if(!canWrite('months'))return;const m=mon(S.ym);m.ev[S.evSid]={...(m.ev[S.evSid]||{}),rec:t.value};saveMonth(S.ym)}
 });
 main.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.wk){if(!canWrite('wk'))return;const sid=t.closest('.wkrow').dataset.sid,d=S.wd,G=S.wk[d]||(S.wk[d]={});G[sid]={...(G[sid]||{}),[t.dataset.wk]:t.value};
+  const el=document.getElementById('wp-'+sid);if(el)el.outerHTML=wkBar(wkProg(sid,d),'wp-'+sid);saveWk(d);return}
  if(t.dataset.k){const sid=t.closest('.gin').dataset.sid;if(!canWrite('months'))return;let v=t.value;
   if(v!==''){v=Math.max(0,Math.min(20,+v));if(String(v)!==t.value&&+t.value>20)t.value=v}
   const m=mon(S.ym);m.g[sid]={...(m.g[sid]||{}),[t.dataset.k]:v===''?'':v};
@@ -612,7 +833,7 @@ const imp=window.__mishkatImport||(u=>import(u));
 let fb=null,fs=null,auth=null,unsubs=[],memUnsub=null,gen=0;
 setTimeout(()=>{if(S.role==='wait'){S.slow=true;render(true)}},12000);
 function stopAll(){for(const f of unsubs){try{f()}catch(e){}}unsubs=[];if(memUnsub){try{memUnsub()}catch(e){}memUnsub=null}}
-function clearData(){Object.assign(S,{students:[],att:{},rec:{},months:{},members:[],pubs:{ta:null,ij:null},pubDraft:{},loaded:{},preview:false,editRec:null,recSid:'',evSid:'',slow:false});mode='wait'}
+function clearData(){Object.assign(S,{students:[],att:{},rec:{},months:{},wk:{},grp:{},me:null,members:[],pubs:{ta:null,ij:null},pubDraft:{},loaded:{},preview:false,editRec:null,recSid:'',evSid:'',slow:false});mode='wait'}
 function shim(){return{
  doc:p=>{const r=fb.doc(fs,p);return{set:b=>fb.setDoc(r,b),delete:()=>fb.deleteDoc(r),
   onSnapshot:(ok,er)=>fb.onSnapshot(r,x=>ok({exists:x.exists(),data:()=>x.data(),metadata:x.metadata}),er)}},
@@ -632,11 +853,13 @@ function startTeacher(){
  sub('months',s=>{const o={};s.docs.forEach(d=>{const x=d.data();o[d.id]={g:{...(x.g||{})},ev:{...(x.ev||{})}}});
   for(const ym in S.months)if(timers['m'+ym]&&!o[ym])o[ym]=S.months[ym];S.months=o});
  sub('members',s=>{S.members=s.docs.map(d=>({id:d.id,...d.data()}))});
+ sub('grp',s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data()||{});S.grp=o});
+ sub('wk',s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data().m||{});for(const k in S.wk)if(timers['wk'+k])o[k]=S.wk[k];S.wk=o});
  subPub(['ta','ij'],()=>{if(S.tab==='pub'&&!busyField())render()});
  render(true)}
 function watchMember(g){
  memUnsub=db.doc('members/'+S.email).onSnapshot(d=>{if(g!==gen)return;
-  const m=d.exists?d.data():null,sec=m&&(m.sec==='ta'||m.sec==='ij')?m.sec:null;
+  const m=d.exists?d.data():null,sec=m&&(m.sec==='ta'||m.sec==='ij')?m.sec:null;S.me=m;
   if(!sec){for(const f of unsubs){try{f()}catch(e){}}unsubs=[];S.pubs={ta:null,ij:null};S.role='pending';render(true);return}
   if(S.role!=='student'||S.sec!==sec){for(const f of unsubs){try{f()}catch(e){}}unsubs=[];S.pubs={ta:null,ij:null};S.role='student';S.sec=sec;subPub([sec],()=>render())}
   render(true)},
