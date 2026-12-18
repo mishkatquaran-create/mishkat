@@ -502,6 +502,11 @@ function thInit(e){thVals={};if(e&&e.th)for(const r of e.th)thVals[r.h+'-'+r.t]=
  $('#rTh').addEventListener('input',thTot);
  [$('#rMisH'),$('#rMisT')].forEach(i=>i.addEventListener('input',sugMis));
  thRows()}
+const AUD_RE=/^https:\/\/(drive|docs)\.google\.com\/[^\s"'<>\\]+$/;
+const audOk=u=>!!u&&AUD_RE.test(u);
+const audLink=(u,t)=>audOk(u)?`<a class="lnk aud" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t||'▶ سماع التسجيل'}</a>`:'';
+function memAud(sid){const o=[];for(const ym in S.rec)for(const x of S.rec[ym]||[])if(x.sid===sid&&audOk(x.aud))o.push({d:x.date,ts:x.ts||'',u:x.aud,t:segTxt(x)||''});
+ return o.sort((a,b)=>(b.d+b.ts).localeCompare(a.d+a.ts)).slice(0,40).map(({ts,...r})=>r)}
 function vRec(){
  if(S.sec==='ta'){const ind=vRecInd();return vGrp()+`<details id="indiv" class="indiv"${S.indOpen||S.editRec?' open':''}><summary>عروض فردية (اختياري)</summary>${ind}</details>`}
  return vPosIj()+vRecInd()}
@@ -522,6 +527,7 @@ function vRecInd(){
  <label class="f">مجموع أخطاء التلاوة<input id="rMisT" type="number" min="0" step="1" inputmode="numeric" value="${esc(e&&hasMis2(e)?e.misT??'':'')}"></label>`:`<label class="f">عدد الأخطاء<input id="rMis" type="number" min="0" step="1" inputmode="numeric" value="${esc(e?e.mis:'')}"></label>`}
  <label class="f">${S.sec==='ij'?'تقييم العرض':'التقدير'}<select id="rGrade">${opts(GRADES,e?e.grade:GRADES[0])}</select></label>
  ${S.sec==='ij'?weakBox(e):''}
+ <label class="f" style="grid-column:1/-1">رابط تسجيل العرض من Google Drive<input id="rAud" type="url" inputmode="url" dir="ltr" value="${esc(e?e.aud||'':'')}" placeholder="https://drive.google.com/..."><span class="note">اختياري. شارك الملف في Drive مع بريد الطالبة حتى تستطيع سماعه.</span></label>
  <label class="f" style="grid-column:1/-1">ملاحظة<input id="rNote" value="${esc(e?e.note:'')}" placeholder="اختياري"></label>
  <div class="bar" style="grid-column:1/-1"><button class="btn gold" type="submit">${e?'حفظ التعديل':'تسجيل العرض'}</button>${e?'<button class="btn ghost" type="button" data-act="cancelRec">إلغاء</button>':''}<span class="note">التقدير يُقترح من عدد الأخطاء، ويمكنك تغييره.</span></div>
  </form></div>`;
@@ -533,7 +539,7 @@ function vRecInd(){
  if(!items.length)h+='<p class="note">لا عروض مسجلة في هذا الشهر بعد.</p>';
  h+='<ul class="list">';
  for(const x of items){const s=byId(x.sid);if(!s||secOf(s)!==S.sec)continue;
-  h+=`<li class="item rec"><div><div class="nm">${esc(s.name)} <span class="sub">· ${dayName(x.date)} ${dshort(x.date)}${x.riw?' · '+esc(x.riw):''}</span></div><div>${esc(segTxt(x))}${x.pages?` · ${esc(x.pages)} أوجه`:''}${hasMis2(x)?` · الأخطاء: ${esc(misTxt(x))}`:x.mis!==''&&x.mis!=null?` · ${esc(x.mis)} أخطاء`:''}</div>${x.th&&x.th.length>1?`<details class="sub"><summary>أخطاء كل ثمن (${x.th.length})</summary>${thList(x).map(t=>`<div>${esc(t)}</div>`).join('')}</details>`:''}${weakTxt(x)?`<div class="sub">نقاط الضعف: ${esc(weakTxt(x))}</div>`:''}${x.note?`<div class="sub">${esc(x.note)}</div>`:''}</div>
+  h+=`<li class="item rec"><div><div class="nm">${esc(s.name)} <span class="sub">· ${dayName(x.date)} ${dshort(x.date)}${x.riw?' · '+esc(x.riw):''}</span></div><div>${esc(segTxt(x))}${x.pages?` · ${esc(x.pages)} أوجه`:''}${hasMis2(x)?` · الأخطاء: ${esc(misTxt(x))}`:x.mis!==''&&x.mis!=null?` · ${esc(x.mis)} أخطاء`:''}</div>${x.th&&x.th.length>1?`<details class="sub"><summary>أخطاء كل ثمن (${x.th.length})</summary>${thList(x).map(t=>`<div>${esc(t)}</div>`).join('')}</details>`:''}${weakTxt(x)?`<div class="sub">نقاط الضعف: ${esc(weakTxt(x))}</div>`:''}${x.note?`<div class="sub">${esc(x.note)}</div>`:''}${x.aud?`<div>${audLink(x.aud)}</div>`:''}</div>
   <div style="text-align:end"><span class="gr${gradeCls(x.grade)}">${esc(x.grade)}</span><div class="acts"><button class="lnk" data-act="editRec" data-id="${esc(x.id)}">تعديل</button><button class="lnk" data-act="delRec" data-id="${esc(x.id)}">حذف</button></div></div></li>`}
  return h+'</ul>'}
 let gradeTouched=false;
@@ -554,7 +560,8 @@ function saveRec(ev){ev.preventDefault();if(!canWrite('rec'))return;
   for(const o of L){const v=thVals[o.h+'-'+o.t]||{},hf=(v.hf||'').trim(),tl=(v.tl||'').trim();if(!okN(hf)||!okN(tl)){toast('الأخطاء أعداد صحيحة من 0 فما فوق');return}th.push({h:o.h,t:o.t,hf,tl})}
   const misH=$('#rMisH').value.trim(),misT=$('#rMisT').value.trim();if(!okN(misH)||!okN(misT)){toast('الأخطاء أعداد صحيحة من 0 فما فوق');return}
   pos={th,misH,misT,mis:misH===''&&misT===''?'':String((+misH||0)+(+misT||0)),hizb,thumn,aya:$('#rAya').value.trim(),weak:[...document.querySelectorAll('#rWeak input:checked')].map(i=>i.value),weakTx:$('#rWeakTx').value.trim()}}
- const it={id:S.editRec?S.editRec.id:uid(),ts:S.editRec?S.editRec.ts:new Date().toISOString(),sid,date,riw:$('#rRiw').value,from:ij?(S.editRec?S.editRec.from||'':''):$('#rFrom').value.trim(),to:ij?(S.editRec?S.editRec.to||'':''):$('#rTo').value.trim(),pages:$('#rPages').value,mis:ij?'':$('#rMis').value,...pos,grade:$('#rGrade').value,note:$('#rNote').value.trim()};
+ const it={id:S.editRec?S.editRec.id:uid(),ts:S.editRec?S.editRec.ts:new Date().toISOString(),sid,date,riw:$('#rRiw').value,from:ij?(S.editRec?S.editRec.from||'':''):$('#rFrom').value.trim(),to:ij?(S.editRec?S.editRec.to||'':''):$('#rTo').value.trim(),pages:$('#rPages').value,mis:ij?'':$('#rMis').value,...pos,grade:$('#rGrade').value,note:$('#rNote').value.trim(),aud:$('#rAud').value.trim()};
+ if(it.aud&&!audOk(it.aud)){toast('ضع رابطا من Google Drive يبدأ بـ https://drive.google.com');return}
  const nym=ymOf(date);
  if(S.editRec){const oym=ymOf(S.editRec.date);S.rec[oym]=(S.rec[oym]||[]).filter(x=>x.id!==it.id);if(oym!==nym)put('rec/'+oym,{items:S.rec[oym]})}
  S.rec[nym]=[...(S.rec[nym]||[]),it];put('rec/'+nym,{items:S.rec[nym]});
@@ -575,8 +582,8 @@ function vWk(){
 function saveWk(d){later('wk'+d,()=>{put('wk/'+d,{m:S.wk[d]||{}});syncMembers()},700)}
 /* نسخة خاصة بكل طالبة في سجل دخولها، تقرؤها هي وحدها */
 function syncMembers(){later('sync',()=>{if(mode!=='db')return;
- for(const m of S.members){if(!m.sid||!byId(m.sid))continue;const w=wkCur(m.sid),ps=memPos(m.sid),nw=JSON.stringify([w,ps]),od=JSON.stringify([m.wk||{cur:null,prev:null},m.pos||null]);
-  if(nw===od)continue;const {id,...rest}=m;const doc={...rest,wk:w,pos:ps};m.wk=w;m.pos=ps;put('members/'+id,doc)}},1200)}
+ for(const m of S.members){if(!m.sid||!byId(m.sid))continue;const w=wkCur(m.sid),ps=memPos(m.sid),au=memAud(m.sid),nw=JSON.stringify([w,ps,au]),od=JSON.stringify([m.wk||{cur:null,prev:null},m.pos||null,m.aud||[]]);
+  if(nw===od)continue;const {id,...rest}=m;const doc={...rest,wk:w,pos:ps,aud:au};m.wk=w;m.pos=ps;m.aud=au;put('members/'+id,doc)}},1200)}
 function memPos(sid){const s=byId(sid);if(!s)return null;if(secOf(s)==='ij'){const x=lastPos(sid);return x?{g:false,d:x.date,hizb:x.hizb||'',thumn:x.thumn||'',aya:x.aya||'',weak:weakTxt(x),grade:x.grade||'',mis:x.mis??'',misH:x.misH??'',misT:x.misT??'',th:(x.th||[]).map(r=>({h:r.h,t:r.t,hf:r.hf??'',tl:r.tl??''})),mo:(()=>{const m=misSum((S.rec[ymOf(x.date)]||[]).filter(r=>r.sid===sid));return m?{ym:ymOf(x.date),H:m.H,T:m.T}:null})()}:null}
  const x=grpLast(secOf(s));return x?{g:true,d:x.d,hizb:x.hizb||'',thumn:x.thumn||'',aya:x.aya||''}:null}
 
@@ -703,7 +710,9 @@ function myWk(){if(S.role!=='student'||!S.me||!S.me.wk)return'';const {cur,prev}
  return`<div class="mywk"><h2>هدفك ليوم الخميس ${esc(dshort(cur.d))}</h2>${cur.t?`<div class="big">${esc(cur.t)}</div>`:''}${cur.pg?`<div class="note">${esc(fmt(cur.pg))} أوجه</div>`:''}${wkBar(cur)}${prev?`<p class="note" style="margin-top:10px">الأسبوع الماضي (${esc(dshort(prev.d))}): ${esc(prev.t||'')}${prev.t?' · ':''}${esc(wkLine(prev))}</p>`:''}</div>`}
 function myPos(){const p=S.role==='student'&&S.me&&S.me.pos;if(!p||!posTxt(p))return'';
  return`<div class="mywk">${!p.g&&lampDone(p)!=null?`<div class="lampbox">${lampSvg(p,110)}<div class="lampcap">${lampCap(p)}</div></div>`:''}<h2>${p.g?'وصل القسم في العرض الجماعي إلى':'وصلتِ في العرض إلى'}</h2><div class="big">${esc(posTxt(p))}</div><p class="note">الخميس ${esc(dshort(p.d))}${p.grade?' · التقييم: '+esc(p.grade):''}${hasMis2(p)?'':p.mis!==''&&p.mis!=null?' · الأخطاء: '+esc(p.mis):''}</p>${hasMis2(p)?`<div class="mtot"><span>أخطاء الحفظ: <b>${esc(hasN(p.misH)?p.misH:'—')}</b></span><span>أخطاء التلاوة: <b>${esc(hasN(p.misT)?p.misT:'—')}</b></span></div>`:''}${p.th&&p.th.length?`<table class="thtab"><thead><tr><th>الثمن</th><th>الحفظ</th><th>التلاوة</th></tr></thead><tbody>${p.th.map(r=>`<tr><td>${esc(thLab(r.h,r.t))}</td><td>${esc(hasN(r.hf)?r.hf:'—')}</td><td>${esc(hasN(r.tl)?r.tl:'—')}</td></tr>`).join('')}</tbody></table>`:''}${p.mo?`<p class="note" style="margin-top:8px">مجموع أخطاء ${esc(ymLabel(p.mo.ym))}: الحفظ ${esc(p.mo.H)} · التلاوة ${esc(p.mo.T)}</p>`:''}${p.weak?`<p style="margin-top:8px"><b>نقاط تحتاج إلى عناية:</b> ${esc(p.weak)}</p>`:''}</div>`}
-function vStudent(p){return myPos()+myWk()+vStudentBoard(p)}
+function myAud(){const a=S.role==='student'&&S.me&&S.me.aud;if(!a||!a.length)return'';
+ return`<div class="mywk"><h2>تسجيلات عرضكِ</h2><ul class="list">${a.map(r=>`<li class="item"><div><div class="nm">الخميس ${esc(dshort(r.d))}</div>${r.t?`<div class="sub">${esc(r.t)}</div>`:''}</div><div>${audLink(r.u,'▶ استماع')}</div></li>`).join('')}</ul><p class="note">يفتح التسجيل في Google Drive. إن لم يفتح، فادخلي إلى Drive بالبريد نفسه الذي تدخلين به هنا.</p></div>`}
+function vStudent(p){return myPos()+myAud()+myWk()+vStudentBoard(p)}
 function vStudentBoard(p){
  if(!p||!p.ym)return`<div class="empty"><h3>مرحبا بكنّ</h3><p class="note">${'لم يُنشر شيء في لوحة قسم '+SEC[S.sec]+' بعد.'}</p></div>`;
  const lab=/^\d{4}-\d{2}$/.test(p.ym)?ymLabel(p.ym):'';
@@ -776,7 +785,7 @@ async function exportXlsx(){
   const AL={p:'ح',a:'غ',e:'م'};
   sh.push(['الحضور',[['الاسم',...days.map(d=>d.slice(8)+'/'+d.slice(5,7)),'حضور','غياب','عذر','النسبة'],...L.map(s=>{const x=st(s.id,ym);return[s.name,...days.map(d=>AL[(S.att[d]||{})[s.id]]||''),x.p,x.a,x.e,x.rate==null?'':Math.round(x.rate)+'%']}),[],['ح = حاضرة، غ = غائبة، م = معذورة']]]);
   const ids=new Set(L.map(s=>s.id));
-  sh.push(['العرض',[['التاريخ','الطالبة','الرواية','من','إلى','الحزب','الثمن','الآية','الأوجه','الأخطاء','أخطاء الحفظ','أخطاء التلاوة','التقدير','نقاط الضعف','ملاحظة'],...(S.rec[ym]||[]).filter(x=>ids.has(x.sid)).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,byId(x.sid)?.name||'',x.riw||'',x.from||'',x.to||'',x.hizb?+x.hizb:'',x.thumn?+x.thumn:'',x.aya||'',x.pages===''||x.pages==null?'':+x.pages,x.mis===''||x.mis==null?'':+x.mis,hasN(x.misH)?+x.misH:'',hasN(x.misT)?+x.misT:'',x.grade,weakTxt(x),x.note||''])]]);
+  sh.push(['العرض',[['التاريخ','الطالبة','الرواية','من','إلى','الحزب','الثمن','الآية','الأوجه','الأخطاء','أخطاء الحفظ','أخطاء التلاوة','التقدير','نقاط الضعف','ملاحظة','رابط التسجيل'],...(S.rec[ym]||[]).filter(x=>ids.has(x.sid)).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,byId(x.sid)?.name||'',x.riw||'',x.from||'',x.to||'',x.hizb?+x.hizb:'',x.thumn?+x.thumn:'',x.aya||'',x.pages===''||x.pages==null?'':+x.pages,x.mis===''||x.mis==null?'':+x.mis,hasN(x.misH)?+x.misH:'',hasN(x.misT)?+x.misT:'',x.grade,weakTxt(x),x.note||'',x.aud||''])]]);
   if(S.sec==='ij'){const T=(S.rec[ym]||[]).filter(x=>ids.has(x.sid)).sort((a,b)=>a.date.localeCompare(b.date)).flatMap(x=>(x.th||[]).map(t=>[x.date,byId(x.sid)?.name||'',t.h,t.t,(thm(t.h,t.t)||{}).n||'',hasN(t.hf)?+t.hf:'',hasN(t.tl)?+t.tl:'']));if(T.length)sh.push(['أخطاء الأثمان',[['التاريخ','الطالبة','الحزب','الثمن','بداية الثمن','أخطاء الحفظ','أخطاء التلاوة'],...T]])}
   if(S.sec==='ij')sh.push(['أين وصلت',[['الطالبة','الحزب','الثمن','الآية','تاريخ آخر عرض','نقاط الضعف'],...L.map(s=>{const x=lastPos(s.id,monEnd(ym));return x?[s.name,x.hizb?+x.hizb:'',x.thumn?+x.thumn:'',x.aya||'',x.date,weakTxt(x)]:[s.name,'','','','','']})]]);
   else{const G=grpOf(S.sec,ym);if(G.length)sh.push(['العرض الجماعي',[['التاريخ','الحزب','الثمن','الآية','التقييم','ملاحظة'],...G.map(g=>[g.d,g.hizb?+g.hizb:'',g.thumn?+g.thumn:'',g.aya||'',g.grade||'',g.note||''])]])}
