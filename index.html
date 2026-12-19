@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>منصة قسم الإجازة والتأهيل – جمعية المشكاة</title>
-<meta name="theme-color" content="#0f0f0e">
+<meta name="theme-color" content="#0b3b33">
+<script>(function(){var k="mishkat.theme",t=null;try{t=localStorage.getItem(k)}catch(e){}if(t!=="light"&&t!=="dark")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})()</script>
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -179,11 +180,77 @@ details.fs .grid{padding-bottom:12px}
 .mem .em{direction:ltr;unicode-bidi:plaintext;font-weight:600;word-break:break-all}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+
+/* ===== تصميم المشكاة: خلفية زخرفية ووضع ليلي ونهاري ===== */
+:root{--g1:#0b3b33;--g2:#072622;--glow:rgba(214,178,94,.28);--glass:rgba(255,255,255,.72);--glassb:rgba(176,138,62,.28);--shadow:0 10px 30px rgba(11,59,51,.10);--bgpat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23b08a3e' stroke-opacity='.16' stroke-width='1.2'%3E%3Crect x='30' y='30' width='60' height='60'/%3E%3Crect x='30' y='30' width='60' height='60' transform='rotate%2845 60 60%29'/%3E%3Ccircle cx='60' cy='60' r='14'/%3E%3Cpath d='M0 0L30 30M120 0L90 30M0 120L30 90M120 120L90 90'/%3E%3Ccircle cx='0' cy='0' r='10'/%3E%3Ccircle cx='120' cy='0' r='10'/%3E%3Ccircle cx='0' cy='120' r='10'/%3E%3Ccircle cx='120' cy='120' r='10'/%3E%3C/g%3E%3C/svg%3E");--bgbase:#f7f1e3}
+:root[data-theme=dark]{--glass:rgba(16,31,34,.72);--glassb:rgba(214,178,94,.22);--shadow:0 10px 30px rgba(0,0,0,.35);--bgpat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23d6b25e' stroke-opacity='.10' stroke-width='1.2'%3E%3Crect x='30' y='30' width='60' height='60'/%3E%3Crect x='30' y='30' width='60' height='60' transform='rotate%2845 60 60%29'/%3E%3Ccircle cx='60' cy='60' r='14'/%3E%3Cpath d='M0 0L30 30M120 0L90 30M0 120L30 90M120 120L90 90'/%3E%3Ccircle cx='0' cy='0' r='10'/%3E%3Ccircle cx='120' cy='0' r='10'/%3E%3Ccircle cx='0' cy='120' r='10'/%3E%3Ccircle cx='120' cy='120' r='10'/%3E%3C/g%3E%3C/svg%3E");--bgbase:#071416;--glow:rgba(214,178,94,.20)}
+:root[data-theme=light]{--bg:#fffdf8;--card:rgba(255,255,255,.78);--line:#e6dcc6;--ink:#14231f;--muted:#5f6b63}
+:root[data-theme=dark]{--bg:#0d1b1d;--card:rgba(20,36,38,.78);--line:#24403d;--ink:#ecf1ee;--muted:#9fb3ad}
+html{background:var(--bgbase)}
+body{background:radial-gradient(1200px 600px at 50% -200px,var(--glow),transparent 70%),radial-gradient(900px 500px at 110% 110%,rgba(11,59,51,.10),transparent 70%),var(--bgpat),var(--bgbase);background-attachment:fixed;background-size:auto,auto,120px 120px,auto}
+header{background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 55%,#051a17 100%);box-shadow:0 8px 30px rgba(3,20,17,.35)}
+header::after{content:"";position:absolute;inset:auto -10% -60% -10%;height:120%;background:radial-gradient(closest-side,rgba(214,178,94,.25),transparent);pointer-events:none}
+header .pat{opacity:.14}
+header h1{background:linear-gradient(180deg,#fff3cf,#d6b25e 70%,#b08a3e);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.logo,.seclogo{box-shadow:0 0 0 2px #d6b25e,0 0 22px rgba(214,178,94,.45)}
+.fig{background:rgba(255,255,255,.08);border:1px solid rgba(214,178,94,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.fig b{color:#f6e7b4}
+nav{background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--glassb)}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:#c9a24a}
+.card,.item,.hb,.gcard,.empty,.gate,.ev,.mywk,.posl,.counts span,.sum span{background:var(--card);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.card,.item,.hb,.gcard,.empty,.gate,.ev{border:1px solid var(--glassb);box-shadow:var(--shadow)}
+.card,.hb,.ev,.empty,.gate{border-radius:20px}
+h2{font-family:Amiri,serif;font-size:24px;color:var(--ink);display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:14px;height:14px;flex:none;background:#c9a24a;transform:rotate(45deg);border-radius:3px;box-shadow:0 0 0 3px color-mix(in srgb,#c9a24a 25%,transparent)}
+.btn.gold{background:linear-gradient(180deg,#e2c27a,#c9a24a);box-shadow:0 4px 14px rgba(201,162,74,.35)}
+.btn{transition:transform .15s,box-shadow .15s}.btn:active{transform:translateY(1px)}
+input,select,textarea{background:var(--bg)}
+.modal{border:1px solid var(--glassb)}
+.mywk{border-color:#c9a24a;box-shadow:0 0 0 4px color-mix(in srgb,#c9a24a 12%,transparent),var(--shadow)}
+.ev .hd,.avg{background:linear-gradient(135deg,var(--g1),var(--g2))}
+body.stu header{background:linear-gradient(180deg,#fbf6ea,#f1e6cc);color:#14392f}
+body.stu header h1{background:none;color:#14392f}
+:root[data-theme=dark] body.stu header{background:linear-gradient(135deg,var(--g1),var(--g2));color:#f5ecd6}
+:root[data-theme=dark] body.stu header h1{background:linear-gradient(180deg,#fff3cf,#d6b25e);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme=dark] body.stu .org{color:#e9c97a}
+:root[data-theme=dark] body.stu .logo{box-shadow:0 0 0 3px #d6b25e}
+:root[data-theme=dark] body.stu .chip{color:#f5ecd6;border-color:rgba(245,236,214,.35)}
+:root[data-theme=dark] body.stu .chip[aria-pressed=true]{background:#d6b25e;border-color:#d6b25e;color:#14211f}
+:root[data-theme=dark] body.stu .ann,:root[data-theme=dark] .ann{background:#3a2f17;color:#f6e7b4}
+:root[data-theme=dark] .pvbar{background:#0b3b33}
+:root[data-theme=dark] .md.r1{color:#1e1608}
+.thb{position:absolute;top:14px;left:14px;z-index:3;width:42px;height:42px;border-radius:50%;border:1px solid rgba(214,178,94,.55);background:rgba(255,255,255,.10);color:#f6e7b4;font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.thb:hover{background:rgba(255,255,255,.18)}
+body.stu .thb{color:#14392f;border-color:rgba(20,57,47,.35);background:rgba(255,255,255,.5)}
+:root[data-theme=dark] body.stu .thb{color:#f6e7b4;border-color:rgba(214,178,94,.55);background:rgba(255,255,255,.10)}
+header .wrap{padding-top:22px}
+header .top{padding-inline-end:50px}
+@media(max-width:560px){.thb{top:10px;left:10px;width:38px;height:38px;font-size:18px}header .top{padding-inline-end:44px}}
+/* أذكار */
+.dhk{position:fixed;z-index:25;left:50%;top:60px;box-sizing:border-box;width:min(340px,calc(100vw - 20px));max-height:42vh;overflow-y:auto;padding:10px 12px 8px;border-radius:16px;
+ background:linear-gradient(160deg,rgba(11,59,51,.88),rgba(5,26,23,.86));color:#f4ead2;border:1px solid rgba(214,178,94,.45);box-shadow:0 8px 24px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+ transform:translate(-50%,-160%);opacity:0;transition:transform .4s ease,opacity .4s ease;text-align:center;user-select:none;-webkit-user-select:none;cursor:pointer}
+.dhk.on{transform:translate(-50%,0);opacity:1}
+.dhk.done{border-color:#5cc98a}
+.dhk .dht{font:700 17px/1.85 Amiri,serif;color:#f6e7b4}
+.dhk .dht.sm{font-size:15px;line-height:1.9}
+.dhk .dhs{display:block;font-size:12px;line-height:1.7;opacity:.9;color:#e9d9a3;margin-top:4px}
+.dhk .dhx{position:absolute;top:4px;right:6px;background:none;border:0;color:#f4ead2;opacity:.6;font-size:14px;cursor:pointer;padding:4px;min-height:0}
+.dhk .dhf{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:8px}
+.dhk .dhc{background:rgba(214,178,94,.18);border:1px solid rgba(214,178,94,.5);color:#f6e7b4;border-radius:999px;padding:4px 14px;font-size:14px;cursor:pointer;min-height:0}
+.dhk .dhe{display:flex;gap:4px}
+.dhk .dhe button{background:none;border:1px solid rgba(255,255,255,.25);color:#f4ead2;opacity:.75;border-radius:8px;padding:2px 7px;font-size:11px;cursor:pointer;min-height:0}
+.dhk .dhe button.a{background:#d6b25e;color:#0a1a33;opacity:1;border-color:#d6b25e}
+.dhk .dhn{margin-top:4px;font-size:11px;opacity:.6}
+@media(min-width:900px){.dhk{left:auto;right:18px;transform:translateY(-160%)}.dhk.on{transform:none}}
+@media(prefers-reduced-motion:reduce){.dhk{transition:none}}
+@media print{body{background:#fff}.dhk,.thb{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header>
+<button class="thb" id="thBtn" type="button" aria-label="الوضع الليلي" title="الوضع الليلي والنهاري">☾</button>
 <svg class="pat" aria-hidden="true" width="100%" height="100%"><defs><pattern id="st" width="64" height="64" patternUnits="userSpaceOnUse"><g fill="none" stroke="#c9a24a" stroke-width="1.4"><rect x="16" y="16" width="32" height="32"/><rect x="16" y="16" width="32" height="32" transform="rotate(45 32 32)"/><circle cx="32" cy="32" r="7"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#st)"/></svg>
 <div class="wrap">
  <div class="top">
@@ -750,12 +817,21 @@ function addMember(ev){ev.preventDefault();if(!canWrite('members'))return;
  const old=S.members.find(m=>m.id===em),d={sec,name:nm||old?.name||'',added:old?.added||new Date().toISOString(),sid:sid||old?.sid||''};if(d.sid)d.wk=wkCur(d.sid);
  S.members=[...S.members.filter(m=>m.id!==em),{id:em,...d}];put('members/'+em,d);toast((old?'تم تحديث ':'تمت إضافة ')+em+' إلى قسم '+SEC[sec]);render(true)}
 const gateLogos=()=>`<div class="two"><img src="${LOGO_T}" alt="شعار قسم التأهيل للإجازة"><img class="sq" src="${LOGO_I}" alt="شعار قسم الإجازة"></div>`;
+/* الدخول من داخل تلجرام وأمثاله: Google لا يسمح به، فنوجّه إلى Chrome أو Safari */
+const UA=navigator.userAgent||'',IS_AND=/Android/i.test(UA),IS_IOS=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const IN_APP=/; wv\)|Telegram|FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|MicroMessenger|Snapchat|TikTok|GSA\//i.test(UA)||(IS_IOS&&!/Safari\//.test(UA));
+const siteLink=()=>location.origin+location.pathname;
+function chromeIntent(){return'intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(siteLink())+';end'}
+function outHelp(open){const br=IS_IOS?'Safari':'Chrome';
+ const how=IS_IOS?'اضغطي زر المشاركة أو ⋯ في أعلى الصفحة ثم «فتح في Safari»، أو انسخي الرابط والصقيه في Safari.':IS_AND?'اضغطي «فتح في Chrome»، أو ⋮ في أعلى الصفحة ثم «فتح في Chrome».':'افتحي الرابط في متصفح Chrome أو Safari.';
+ return`<div class="${open?'banner':'note'} inapp" style="margin-top:14px;text-align:start">${open?`<b>الدخول بحساب Google لا يعمل من داخل تلجرام وأمثاله.</b> افتحي المنصة في ${br} ثم ادخلي. `:`إن ظهرت لك صفحة خطأ عند الدخول، فافتحي المنصة في ${br}. `}${how}
+ <div class="bar" style="margin-top:8px;justify-content:center">${IS_AND?'<button class="btn gold sm" data-act="openChrome">فتح في Chrome</button>':''}<button class="btn ghost sm" data-act="copyLink">نسخ رابط المنصة</button></div></div>`}
 function vGate(){const r=S.role;
  if(r==='wait')return`<p class="note">جارٍ التحميل…</p>${S.slow?'<div class="banner">الاتصال بطيء. تحقق من الإنترنت، أو أعد تحميل الصفحة.</div>':''}`;
  if(r==='config')return`<div class="gate"><h3>المنصة لم تُضبط بعد</h3><p class="note">افتح ملف config.js وضع فيه إعدادات مشروعك في Firebase، كما في ملف الخطوات المرفق.</p></div>`;
  if(r==='error')return`<div class="gate"><h3>تعذّر الاتصال</h3><p class="note">${esc(S.err||'تحقق من الإنترنت ثم أعد المحاولة.')}</p><button class="btn gold" data-act="reload">إعادة المحاولة</button></div>`;
  if(r==='pending')return`<div class="gate">${gateLogos()}<h3>حسابك لم يُفعَّل بعد</h3><p>أرسلي هذا البريد إلى الأستاذ ليضيفك إلى قسمك:</p><div class="mail">${esc(S.email)}</div><button class="btn gold" data-act="copyMail">نسخ البريد</button><p class="note" style="margin-top:12px">تفتح صفحتك هنا وحدها بعد أن يضيفك، دون حاجة إلى إعادة الدخول.</p></div>`;
- return`<div class="gate">${gateLogos()}<h3>مرحبا بكنّ</h3><p class="note">ادخلي بحساب Google الذي أعطيت بريده للأستاذ.</p><button class="btn gbtn" data-act="signIn"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>الدخول بحساب Google</button><p class="note" style="margin-top:14px">إن وصلك الرابط في تلجرام، افتحيه في متصفح Chrome، لأن Google لا تسمح بالدخول من داخل التطبيقات.</p></div>`}
+ return`<div class="gate">${gateLogos()}<h3>مرحبا بكنّ</h3><p class="note">ادخلي بحساب Google الذي أعطيت بريده للأستاذ.</p><button class="btn gbtn" data-act="signIn"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>الدخول بحساب Google</button>${outHelp(S.signHelp||IN_APP)}</div>`}
 
 /* modal */
 function openModal(h){$('#modal').innerHTML=h;$('#ov').classList.add('open')}
@@ -770,7 +846,7 @@ function absText(s,ym){const dd=absDates(s.id,ym),allThu=dd.every(d=>new Date(d+
  return['السلام عليكم ورحمة الله وبركاته،',`الأخت الكريمة ${s.name}، حفظكِ الله.`,`افتقدناكِ في ${pre}${ds.join(' و')}، ونسأل الله أن تكوني بخير وعافية.`,'نذكّركِ بلطف أن المواظبة على الحصص تعين على ثبات الحفظ وتقدّم العرض، ومكانكِ بيننا محفوظ.','إن كان لكِ عذر فأخبرينا به، وننتظركِ يوم الخميس القادم إن شاء الله.',`جمعية المشكاة الثقافية – قسم ${SEC[secOf(s)]}`].join('\n')}
 function absModal(s){const t=absText(s,S.ym);
  openModal(`<h3>رسالة غياب إلى ${esc(s.name)}</h3><p class="note">نص جاهز يمكنك تعديله قبل نسخه. المنصة لا ترسل شيئا بنفسها.</p><textarea id="absTx" style="min-height:220px">${esc(t)}</textarea><div class="mrow"><button class="btn gold" data-act="absCopy">نسخ النص</button><button class="btn" data-act="absTg">مشاركة في تلجرام</button><button class="btn ghost" data-act="close">إغلاق</button></div>`)}
-async function copy(t){try{await navigator.clipboard.writeText(t);toast('تم النسخ، يمكنك لصقه في تلجرام')}catch(e){openModal(`<h3>انسخ النص</h3><textarea style="min-height:240px" readonly>${esc(t)}</textarea><div class="mrow"><button class="btn ghost" data-act="close">إغلاق</button></div>`)}}
+async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m||'تم النسخ، يمكنك لصقه في تلجرام')}catch(e){openModal(`<h3>انسخ النص</h3><textarea style="min-height:240px" readonly>${esc(t)}</textarea><div class="mrow"><button class="btn ghost" data-act="close">إغلاق</button></div>`)}}
 function save(filename,data){
  try{const b=data instanceof Blob?data:new Blob([data],{type:'text/html;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');
   a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('تم التنزيل')}
@@ -814,6 +890,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  if(a==='close')closeModal();
   else if(a==='signIn')signIn();
+  else if(a==='openChrome')location.href=chromeIntent();
+  else if(a==='copyLink')copy(siteLink(),'تم نسخ الرابط، الصقيه في '+(IS_IOS?'Safari':'Chrome'));
   else if(a==='homeGo'){S.tab=b.dataset.to||'ev';if(S.tab==='ev')S.evSid=id;if(S.tab==='rec'){S.recSid=id;S.editRec=null}snap();render(true);scrollTo({top:0})}
   else if(a==='reload')location.reload();
   else if(a==='copyMail')copy(S.email);
@@ -927,12 +1005,16 @@ async function resolveUser(u){
  if(admin)startTeacher();else watchMember(g)}
 function authErr(e){const c=(e&&e.code)||'';if(!c||c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
  toast(c==='auth/unauthorized-domain'?'رابط الموقع غير مضاف في إعدادات Firebase (Authorized domains)':c==='auth/network-request-failed'?'تحقق من الاتصال بالإنترنت':c==='auth/operation-not-allowed'?'الدخول بحساب Google غير مفعّل في Firebase':'تعذّر الدخول، أعيدي المحاولة')}
+function needBrowser(){S.signHelp=true;render(true);openModal(`<h3>افتحي المنصة في ${IS_IOS?'Safari':'Chrome'}</h3><p>Google لا يسمح بالدخول من داخل تلجرام وأمثاله. افتحي رابط المنصة في المتصفح ثم اضغطي «الدخول بحساب Google».</p>${outHelp(false).replace('إن ظهرت لك صفحة خطأ عند الدخول، فافتحي المنصة في '+(IS_IOS?'Safari':'Chrome')+'. ','')}<div class="mrow"><button class="btn ghost" data-act="close">إغلاق</button></div>`)}
 async function signIn(){if(!auth){toast('لحظة، المنصة تُحمَّل');return}
+ if(IN_APP){needBrowser();return}
  const p=new fb.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
  try{await fb.signInWithPopup(auth,p)}
  catch(e){const c=(e&&e.code)||'';
-  if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{await fb.signInWithRedirect(auth,p)}catch(x){authErr(x)}}
-  else authErr(e)}}
+  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'){if(!S.signHelp){S.signHelp=true;render(true)}return}
+  if(c==='auth/popup-blocked'){toast('اسمحي بفتح النافذة ثم اضغطي الزر مرة أخرى');S.signHelp=true;render(true);return}
+  if(c==='auth/operation-not-supported-in-this-environment'||c==='auth/web-storage-unsupported'||c==='auth/internal-error'){needBrowser();return}
+  authErr(e)}}
 async function signOutNow(){gen++;stopAll();clearData();S.email='';S.role='signin';render(true);try{await fb.signOut(auth)}catch(e){}}
 (async()=>{
  let cfg=null;try{cfg=(await imp('./config.js')).firebaseConfig}catch(e){}
@@ -946,6 +1028,70 @@ async function signOutNow(){gen++;stopAll();clearData();S.email='';S.role='signi
  fb.onAuthStateChanged(auth,u=>{resolveUser(u)});
 })();
 }
+</script>
+<script>
+/* الوضع الليلي والنهاري */
+(function(){const K='mishkat.theme',b=document.getElementById('thBtn'),r=document.documentElement;
+ const set=(t,save)=>{r.dataset.theme=t;if(b){b.textContent=t==='dark'?'☀':'☾';b.setAttribute('aria-label',t==='dark'?'الوضع النهاري':'الوضع الليلي')}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#051a17':'#0b3b33';if(save)try{localStorage.setItem(K,t)}catch(e){}};
+ set(r.dataset.theme==='dark'?'dark':'light',false);
+ if(b)b.addEventListener('click',()=>set(r.dataset.theme==='dark'?'light':'dark',true));
+ try{const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener('change',e=>{let s=null;try{s=localStorage.getItem(K)}catch(x){}if(!s)set(e.matches?'dark':'light',false)})}catch(e){}})();
+/* أذكار تظهر كل مدة (5 دقائق افتراضيا) على طريقة موقع Gues Chemi */
+(function(){const K='mishkat.adhkar';
+const LIST=[
+ ['رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا','من قالها حين يصبح وحين يمسي كان حقًّا على الله أن يرضيه يوم القيامة',3],
+ ['اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا','',1],
+ ['لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ','من قالها مائة مرة في اليوم كانت له عدل عشر رقاب، وكُتبت له مائة حسنة، ومُحيت عنه مائة سيئة، وكانت له حرزًا من الشيطان يومه ذلك حتى يمسي',100],
+ ['يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ','',3],
+ ['اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ','سيد الاستغفار: من قالها من النهار موقنًا بها فمات قبل أن يمسي فهو من أهل الجنة، ومن قالها من الليل موقنًا بها فمات قبل أن يصبح فهو من أهل الجنة',1],
+ ['حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ','من قالها كفاه الله ما أهمّه من أمر الدنيا والآخرة',7],
+ ['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ','من قالها مائة مرة في اليوم حُطّت خطاياه وإن كانت مثل زبد البحر',100],
+ ['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ','كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن',10],
+ ['لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ','كنز من كنوز الجنة',10],
+ ['اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ','من صلّى عليّ حين يصبح عشرًا وحين يمسي عشرًا أدركته شفاعتي يوم القيامة',10],
+ ['بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ','لم يضرّه من الله شيء',3],
+ ['اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ','من قالها أعتقه الله من النار',4],
+ ['اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ، فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ','من قالها حين يصبح فقد أدّى شكر يومه',1],
+ ['رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ','البقرة: 201',3],
+ ['رَبَّنَا آمَنَّا فَاغْفِرْ لَنَا وَارْحَمْنَا وَأَنْتَ خَيْرُ الرَّاحِمِينَ','المؤمنون: 109',3],
+ ['رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا','الفرقان: 74',3],
+ ['رَبَّنَا اصْرِفْ عَنَّا عَذَابَ جَهَنَّمَ إِنَّ عَذَابَهَا كَانَ غَرَامًا','الفرقان: 65',3],
+ ['اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى','',3],
+ ['اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي','',3],
+ ['اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ وَالْجُبْنِ وَالْبُخْلِ','',3],
+ ['اللَّهُمَّ اغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ','',3],
+ ['اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ','',3],
+ ['اللَّهُمَّ ارْزُقْنِي فَهْمَ النَّبِيِّينَ وَالْمَلَائِكَةِ الْمُقَرَّبِينَ','',3]
+];
+const EVERY=[0,5,15,30];let S={every:5,i:-1,t:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+if(EVERY.indexOf(S.every)<0)S.every=5;
+const keep=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const dur=d=>Math.round(Math.min(45,Math.max(8,5+(d[0]+' '+d[1]).replace(/[\u064B-\u0652\u0670]/g,'').split(/\s+/).length/2.5))*1000);
+let card=null,hideT=0,count=0,left=5,first=true;
+const busy=()=>!!document.querySelector('.ov.open');
+function close(){clearTimeout(hideT);if(!card)return;const c=card;card=null;c.classList.remove('on');setTimeout(()=>c.remove(),400)}
+function show(){if(card)close();
+ S.i=(S.i+1+Math.floor(Math.random()*(LIST.length-1)))%LIST.length;S.t=Date.now();keep();
+ const d=LIST[S.i];count=0;
+ card=document.createElement('div');card.className='dhk';card.setAttribute('role','status');card.dir='rtl';
+ card.innerHTML='<button type="button" class="dhx" aria-label="إغلاق">✕</button>'+
+  '<div class="dht'+(d[0].length>90?' sm':'')+'" data-tap>'+d[0]+'</div>'+(d[1]?'<small class="dhs">'+d[1]+'</small>':'')+
+  '<div class="dhf"><button type="button" class="dhc" data-tap><b>0</b>/<span>'+d[2]+'</span></button>'+
+  '<span class="dhe">'+EVERY.map(m=>'<button type="button" data-ev="'+m+'"'+(m===S.every?' class="a"':'')+'>'+(m?m+'د':'إيقاف')+'</button>').join('')+'</span></div>'+
+  '<div class="dhn">اللهم اجعله صدقة جارية</div>';
+ document.body.appendChild(card);requestAnimationFrame(()=>card&&card.classList.add('on'));
+ card.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('.dhx')){close();return}
+  const ev=t.closest('[data-ev]');
+  if(ev){S.every=+ev.dataset.ev;left=S.every*60;keep();card.querySelectorAll('[data-ev]').forEach(b=>b.classList.toggle('a',b===ev));clearTimeout(hideT);hideT=setTimeout(close,dur(d));return}
+  if(t.closest('[data-tap]')){count=Math.min(count+1,d[2]);card.querySelector('.dhc b').textContent=count;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}
+   clearTimeout(hideT);if(count>=d[2]){card.classList.add('done');hideT=setTimeout(close,1400)}else hideT=setTimeout(close,dur(d))}});
+ hideT=setTimeout(close,dur(d))}
+window.mishkatAdhkar={show,close,list:LIST};
+setInterval(()=>{if(!S.every||document.visibilityState!=='visible')return;if(--left>0)return;
+ if(busy()||card){left=first?3:60;return}first=false;left=S.every*60;show()},1000)})();
 </script>
 </body>
 </html>
