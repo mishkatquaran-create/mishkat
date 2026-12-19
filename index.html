@@ -8,9 +8,9 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-v" content="2026-12-19.4">
+<meta name="app-v" content="2026-12-19.5">
 <script>/* التحديث الذاتي: تقارن المنصة نسختها بالنسخة المرفوعة، فتتحدّث وحدها عند الفتح، أو تعرض زر «تحديث الآن» إن كانت في منتصف عمل */
-(function(){var V="2026-12-19.4",K="mishkat.upd",t0=Date.now();window.mishkatVersion=V;
+(function(){var V="2026-12-19.5",K="mishkat.upd",t0=Date.now();window.mishkatVersion=V;
  try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).catch(function(){});if(window.caches&&caches.keys)caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})}).catch(function(){})}catch(e){}
  function busy(){var m=document.getElementById("ov");if(m&&m.classList.contains("open"))return true;var a=document.activeElement;return!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
  function go(nv){try{sessionStorage.setItem(K,nv)}catch(e){}location.replace(location.pathname+"?v="+encodeURIComponent(nv)+location.hash)}
@@ -880,15 +880,18 @@ function vWk(){
  return h+'</ul>'}
 function saveWk(d){later('wk'+d,()=>{put('wk/'+d,{m:S.wk[d]||{}});syncMembers()},700)}
 /* نسخة خاصة بكل طالبة في سجل دخولها، تقرؤها هي وحدها */
+/* مقارنة لا تتأثر بترتيب المفاتيح الذي يعيده Firestore */
+function stableStr(v){return JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(x[kk]!==undefined&&(o[kk]=x[kk]),o),{}):x)}
 function syncMembers(){later('sync',()=>{if(mode!=='db'||S.role!=='teacher'||!ALL_LOADED.every(k=>S.loaded[k]))return;syncPub();
- for(const m of S.members){if(!m.sid||!byId(m.sid))continue;const w=wkCur(m.sid),ps=memPos(m.sid),au=memAud(m.sid),fu=memFull(m.sid),nw=JSON.stringify([w,ps,au,fu]),od=JSON.stringify([m.wk||{cur:null,prev:null},m.pos||null,m.aud||[],m.full||null]);
-  if(nw===od)continue;const {id,...rest}=m;const doc={...rest,wk:w,pos:ps,aud:au,full:fu};m.wk=w;m.pos=ps;m.aud=au;m.full=fu;put('members/'+id,doc)}},1200)}
+ let n=0;for(const m of S.members){if(!m.sid||!byId(m.sid))continue;const w=wkCur(m.sid),ps=memPos(m.sid),au=memAud(m.sid),fu=memFull(m.sid),nw=stableStr([w,ps,au,fu]),od=stableStr([m.wk||{cur:null,prev:null},m.pos||null,m.aud||[],m.full||null]);
+  if(nw===od&&!S.forceSync)continue;const {id,...rest}=m;const doc={...rest,wk:w,pos:ps,aud:au,full:fu,syncAt:new Date().toISOString(),appV:window.mishkatVersion||''};n++;put('members/'+id,doc)}
+ const f=S.forceSync;S.forceSync=false;if(f)toast(n?`حُدّثت صفحات ${n} طالبات`:'لا طالبة مربوطة ببريدها بعد')},1200)}
 /* كل ما يخص الطالبة نفسها (لا يدخل فيه شيء عن غيرها ولا الهاتف ولا الاستمارة): الحضور والعلامات وملاحظات الأستاذ لكل شهر، وسجل العروض كله */
 function memFull(sid){if(!byId(sid))return null;
  const yms=new Set();for(const d in S.att)if((S.att[d]||{})[sid])yms.add(ymOf(d));for(const ym in S.rec)if((S.rec[ym]||[]).some(x=>x.sid===sid))yms.add(ym);
  for(const ym in S.months){const M=S.months[ym]||{};if((M.g||{})[sid]||(M.ev||{})[sid])yms.add(ym)}
  const months=[...yms].sort().reverse().slice(0,12).map(ym=>{const x=st(sid,ym),ev=((S.months[ym]||{}).ev||{})[sid]||{},m=misSum(x.r);
-  return{ym,p:x.p,a:x.a,e:x.e,rate:x.rate==null?null:Math.round(x.rate),att:Object.keys(S.att).filter(d=>d.startsWith(ym)&&(S.att[d]||{})[sid]).sort().map(d=>[d,S.att[d][sid]]),
+  return{ym,p:x.p,a:x.a,e:x.e,rate:x.rate==null?null:Math.round(x.rate),att:Object.keys(S.att).filter(d=>d.startsWith(ym)&&(S.att[d]||{})[sid]).sort().map(d=>({d,v:S.att[d][sid]})),
    g:K.map(k=>{const v=x.g[k];return v===''||v==null?'':String(v)}),avg:x.avg==null?null:Math.round(x.avg*100)/100,n:x.n,pg:x.pages,sa:x.sc==null?null:Math.round(x.sc*100)/100,mH:m?m.H:null,mT:m?m.T:null,mJ:m?m.J:null,note:ev.note||'',rec:ev.rec||''}});
  const recs=[];for(const ym in S.rec)for(const x of S.rec[ym]||[])if(x.sid===sid)recs.push(x);
  recs.sort((a,b)=>(b.date+(b.ts||'')).localeCompare(a.date+(a.ts||'')));
@@ -1029,7 +1032,7 @@ function buildPub(){const cur=pubOf(S.sec),d=S.pubDraft[S.sec]||{};
  return{...honOf(S.sec,S.ym),ann:d.ann??cur?.ann??'',sched:d.sched??cur?.sched??'',at:new Date().toISOString()}}
 /* تتحدّث لوحة الشرف عند الطالبات تلقائيا مع كل حفظ، ويبقى الإعلان والمواعيد كما نشرتهما */
 function syncPub(){if(S.role!=='teacher')return;for(const sec of['ta','ij']){const cur=pubOf(sec)||{},h=honOf(sec,honYm(sec));
- const strip=o=>{const {ann,sched,at,...r}=o||{};return JSON.stringify(r)};if(strip(cur)===JSON.stringify(h))continue;
+ const strip=o=>{const {ann,sched,at,...r}=o||{};return stableStr(r)};if(strip(cur)===stableStr(h))continue;
  const b={...h,ann:cur.ann||'',sched:cur.sched||'',at:new Date().toISOString()};S.pubs[sec]=b;put('pub/'+sec,b)}}
 const ALL_LOADED=['students','att','rec','months','members','grp','wk','pub'];
 /* بيانات الطالبة: من سجل دخولها، أو في معاينة الأستاذ من بيانات الطالبة المختارة */
@@ -1043,7 +1046,7 @@ function myAud(){const me=meOf(),a=me&&!me.full&&me.aud;if(!a||!a.length)return'
 function myMonths(){const me=meOf(),M=me&&me.full&&me.full.months;if(!M||!M.length)return'';
  return`<div class="mywk"><h2>حضوركِ وعلاماتكِ وملاحظات الأستاذ</h2>${M.map((m,i)=>`<details class="fs"${i?'':' open'}><summary>${esc(ymLabel(m.ym))}</summary>
  <div class="kpi" style="margin:6px 0 10px"><div><b>${m.p}</b><span>حضور</span></div><div><b>${m.a}</b><span>غياب</span></div><div><b>${m.e}</b><span>عذر</span></div><div><b>${m.rate==null?'—':m.rate+'%'}</b><span>نسبة الحضور</span></div><div><b>${m.n}</b><span>عروض</span></div>${m.sa!=null?`<div><b>${m.sa}</b><span>معدل العروض /20</span></div>`:''}${m.mH!=null?`<div><b>${m.mH} · ${m.mT} · ${m.mJ??0}</b><span>أخطاء: حفظ · أحكام · جمع</span></div>`:''}</div>
- ${m.att.length?`<div class="chipl" style="margin-bottom:10px">${m.att.map(([d,v])=>`<span class="${esc(v)}">${esc(dshort(d))}: ${esc(AL2[v]||'')}</span>`).join('')}</div>`:''}
+ ${m.att.length?`<div class="chipl" style="margin-bottom:10px">${m.att.map(a=>Array.isArray(a)?{d:a[0],v:a[1]}:a).map(({d,v})=>`<span class="${esc(v)}">${esc(dshort(d))}: ${esc(AL2[v]||'')}</span>`).join('')}</div>`:''}
  ${m.g.some(v=>v!=='')||m.avg!=null?`<table class="rtab"><thead><tr>${KL.map(l=>`<th>${l}</th>`).join('')}<th>المعدل /20</th></tr></thead><tbody><tr>${m.g.map(v=>`<td>${esc(v||'—')}</td>`).join('')}<td><b>${m.avg==null?'—':esc(m.avg)}</b></td></tr></tbody></table>`:''}
  ${m.note?`<p style="margin:10px 0 0"><b>ملاحظات الأستاذ:</b> ${esc(m.note)}</p>`:''}${m.rec?`<p style="margin:6px 0 0"><b>التوصية:</b> ${esc(m.rec)}</p>`:''}</details>`).join('')}</div>`}
 function myRecs(){const me=meOf(),R=me&&me.full&&me.full.recs;if(!R||!R.length)return'';
@@ -1079,9 +1082,9 @@ function vAcc(){
  <label class="f" style="grid-column:1/-1">الطالبة في المنصة (لترى هدفها الأسبوعي)<select id="aSid"><option value="">بدون ربط</option>${sorted().map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${SEC[secOf(s)]}</option>`).join('')}</select></label>
  <label class="f">الاسم (اختياري)<input id="aName"></label><label class="f">القسم<select id="aSec"><option value="ta"${S.sec==='ta'?' selected':''}>التأهيل للإجازة</option><option value="ij"${S.sec==='ij'?' selected':''}>الإجازة</option></select></label>
  <div class="bar" style="grid-column:1/-1"><button class="btn gold" type="submit">إضافة</button></div></form></div>
- <h2>طالبات لهن حق الدخول إلى قسم ${SEC[S.sec]} (${L.length})</h2>${o?`<p class="note">وفي القسم الآخر ${o}.</p>`:''}<ul class="list">`;
+ <h2>طالبات لهن حق الدخول إلى قسم ${SEC[S.sec]} (${L.length})</h2>${o?`<p class="note">وفي القسم الآخر ${o}.</p>`:''}<div class="bar" style="margin:6px 0 10px"><button class="btn ghost sm" data-act="syncNow">تحديث صفحات الطالبات الآن</button></div><p class="note">صفحة كل طالبة تتحدّث وحدها بعد كل حفظ. تحت كل اسم وقت آخر تحديث لصفحتها.</p><ul class="list">`;
  if(!L.length)h+='<li class="note">لا أحد بعد.</li>';
- for(const m of L)h+=`<li class="item mem"><div><div class="nm">${esc(m.name||'—')}</div><div class="em sub">${esc(m.id)}</div><div class="sub">${m.sid&&byId(m.sid)?'مربوطة باستمارة '+esc(byId(m.sid).name):'غير مربوطة باستمارة، فلا ترى هدفها الأسبوعي'}</div></div><div class="acts"><button class="lnk" data-act="mvMem" data-id="${esc(m.id)}">نقل إلى ${SEC[S.sec==='ta'?'ij':'ta']}</button><button class="lnk" data-act="askDelMem" data-id="${esc(m.id)}">إزالة</button></div></li>`;
+ for(const m of L)h+=`<li class="item mem"><div><div class="nm">${esc(m.name||'—')}</div><div class="em sub">${esc(m.id)}</div><div class="sub">${m.sid&&byId(m.sid)?'مربوطة باستمارة '+esc(byId(m.sid).name):'غير مربوطة باستمارة، فلا ترى شيئا من بياناتها الخاصة'}</div>${m.sid&&byId(m.sid)?`<div class="sub">${m.syncAt?'آخر تحديث لصفحتها: '+esc(dshort(String(m.syncAt).slice(0,10)))+' '+esc(new Date(m.syncAt).toTimeString().slice(0,5)):'لم تُحدَّث صفحتها بعد'}</div>`:''}</div><div class="acts"><button class="lnk" data-act="mvMem" data-id="${esc(m.id)}">نقل إلى ${SEC[S.sec==='ta'?'ij':'ta']}</button><button class="lnk" data-act="askDelMem" data-id="${esc(m.id)}">إزالة</button></div></li>`;
  return h+`</ul><p class="note" style="margin-top:14px">أنت داخل بصفة مشرف بالبريد <span dir="ltr">${esc(S.email)}</span>. صلاحية المشرف محددة في قواعد الحماية في Firebase، ولا تُمنح من هنا.</p>`}
 function addMember(ev){ev.preventDefault();if(!canWrite('members'))return;
  const em=$('#aMail').value.trim().toLowerCase(),sid=$('#aSid').value,st0=sid&&byId(sid),nm=$('#aName').value.trim()||(st0?st0.name:''),sec=st0?secOf(st0):($('#aSec').value==='ij'?'ij':'ta');
@@ -1163,6 +1166,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  if(a==='close')closeModal();
   else if(a==='signIn')signIn();
+  else if(a==='syncNow'){if(!canWrite('members'))return;S.forceSync=true;syncMembers();toast('جارٍ تحديث صفحات الطالبات…')}
   else if(a==='mushIdx'){const [h,t]=String(id||'').split('-');openModal(mushIdxHtml(h,t))}
   else if(a==='recOpen'){S.recView='st';S.recSid=id;S.editRec=null;snap();render(true);scrollTo({top:$('nav').offsetTop})}
   else if(a==='recView'){S.recView=id;S.editRec=null;render(true)}
@@ -1245,8 +1249,8 @@ function stopAll(){for(const f of unsubs){try{f()}catch(e){}}unsubs=[];if(memUns
 function clearData(){Object.assign(S,{students:[],att:{},rec:{},months:{},wk:{},grp:{},me:null,members:[],pubs:{ta:null,ij:null},pubDraft:{},loaded:{},synced:false,preview:false,editRec:null,recSid:'',evSid:'',slow:false});mode='wait'}
 function shim(){return{
  doc:p=>{const r=fb.doc(fs,p);return{set:b=>fb.setDoc(r,b),delete:()=>fb.deleteDoc(r),
-  onSnapshot:(ok,er)=>fb.onSnapshot(r,x=>ok({exists:x.exists(),data:()=>x.data(),metadata:x.metadata}),er)}},
- collection:n=>({onSnapshot:(ok,er)=>fb.onSnapshot(fb.collection(fs,n),x=>ok({docs:x.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:x.metadata}),er)})}}
+  onSnapshot:(ok,er)=>fb.onSnapshot(r,{includeMetadataChanges:true},x=>ok({exists:x.exists(),data:()=>x.data(),metadata:x.metadata}),er)}},
+ collection:n=>({onSnapshot:(ok,er)=>fb.onSnapshot(fb.collection(fs,n),{includeMetadataChanges:true},x=>ok({docs:x.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:x.metadata}),er)})}}
 function sub(name,fn){
  unsubs.push(db.collection(name).onSnapshot(snp=>{fn(snp);if(!snp.metadata.fromCache){S.loaded[name]=true;if(name==='students')S.slow=false;if(S.role==='teacher'&&!S.synced&&ALL_LOADED.every(k=>S.loaded[k])){S.synced=true;syncMembers()}}render()},
   err=>{S.loaded[name]=false;setSave(err&&err.code==='permission-denied'?'لا صلاحية لقراءة البيانات':'تعذّر الاتصال بالحفظ');render()}))}
