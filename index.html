@@ -395,7 +395,7 @@ function render(force){
   $('#ttl').textContent=gate?'قسم الإجازة والتأهيل للإجازة':(stu?'لوحة قسم ':'قسم ')+SEC[S.sec];const sl=$('#secLogo');sl.src=ss;sl.alt=sa;sl.classList.toggle('sq',sq);sl.hidden=stu||gate}
  $('#secChips').hidden=S.role!=='teacher'||!!S.preview;
  document.querySelectorAll('#secChips .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.sec===S.sec));
- if(S.role==='teacher'&&S.preview){main.innerHTML='<div class="pvbar"><span>معاينة: هكذا ترى الطالبة صفحة قسم '+SEC[S.sec]+'، دون أي أداة تعديل.</span><button class="btn sm" data-act="exitPrev">رجوع إلى لوحة المشرف</button></div>'+vStudent(pubOf(S.sec));return}
+ if(S.role==='teacher'&&S.preview){if(!S.pvSid||!vis().some(x=>x.id===S.pvSid))S.pvSid=vis()[0]?.id||'';main.innerHTML='<div class="pvbar"><span>معاينة: هكذا ترى الطالبة صفحتها بعد دخولها، دون أي أداة تعديل.</span><label class="f" style="flex:1 1 200px;color:inherit">الطالبة<select id="pvSid">'+stOpts(S.pvSid)+'</select></label><button class="btn sm" data-act="exitPrev">رجوع إلى لوحة المشرف</button></div>'+(S.pvSid?'':'<p class="note">أضف طالبات لترى صفحاتهن.</p>')+vStudent(pubOf(S.sec));return}
  if(S.role!=='teacher'){main.innerHTML=S.role==='student'?vStudent(pubOf(S.sec)):vGate();return}
  head();
  if(!force&&busyField()){pending=true;return}
@@ -809,11 +809,13 @@ function buildPub(){const L=vis().map(s=>({s,x:st(s.id,S.ym)}));const cur=pubOf(
   rec:L.filter(o=>o.x.n).sort((a,b)=>b.x.n-a.x.n||b.x.pages-a.x.pages).slice(0,3).map(o=>({nm:pubName(o.s),n:o.x.n})),
   avg:L.filter(o=>o.x.avg!=null).sort((a,b)=>b.x.avg-a.x.avg).slice(0,3).map(o=>pubName(o.s)),
   full:L.filter(o=>o.x.p&&!o.x.a&&!o.x.e).map(o=>pubName(o.s)),at:new Date().toISOString()}}
-function myWk(){if(S.role!=='student'||!S.me||!S.me.wk)return'';const {cur,prev}=S.me.wk;if(!cur)return'';
+/* بيانات الطالبة: من سجل دخولها، أو في معاينة الأستاذ من بيانات الطالبة المختارة */
+function meOf(){if(S.role==='student')return S.me;if(S.role==='teacher'&&S.preview&&S.pvSid&&byId(S.pvSid))return{pos:memPos(S.pvSid),wk:wkCur(S.pvSid),aud:memAud(S.pvSid)};return null}
+function myWk(){const me=meOf();if(!me||!me.wk)return'';const {cur,prev}=me.wk;if(!cur)return'';
  return`<div class="mywk"><h2>هدفك ليوم الخميس ${esc(dshort(cur.d))}</h2>${cur.t?`<div class="big">${esc(cur.t)}</div>`:''}${cur.pg?`<div class="note">${esc(fmt(cur.pg))} أوجه</div>`:''}${wkBar(cur)}${prev?`<p class="note" style="margin-top:10px">الأسبوع الماضي (${esc(dshort(prev.d))}): ${esc(prev.t||'')}${prev.t?' · ':''}${esc(wkLine(prev))}</p>`:''}</div>`}
-function myPos(){const p=S.role==='student'&&S.me&&S.me.pos;if(!p||!posTxt(p))return'';
+function myPos(){const me=meOf(),p=me&&me.pos;if(!p||!posTxt(p))return'';
  return`<div class="mywk">${!p.g&&lampDone(p)!=null?`<div class="lampbox">${lampSvg(p,110)}<div class="lampcap">${lampCap(p)}</div></div>`:''}<h2>${p.g?'وصل القسم في العرض الجماعي إلى':'وصلتِ في العرض إلى'}</h2><div class="big">${esc(posTxt(p))}</div><p class="note">الخميس ${esc(dshort(p.d))}${p.grade?' · التقييم: '+esc(p.grade):''}${hasMis2(p)?'':p.mis!==''&&p.mis!=null?' · الأخطاء: '+esc(p.mis):''}</p>${hasMis2(p)?`<div class="mtot"><span>أخطاء الحفظ: <b>${esc(hasN(p.misH)?p.misH:'—')}</b></span><span>أخطاء التلاوة: <b>${esc(hasN(p.misT)?p.misT:'—')}</b></span></div>`:''}${p.th&&p.th.length?`<table class="thtab"><thead><tr><th>الثمن</th><th>الحفظ</th><th>التلاوة</th></tr></thead><tbody>${p.th.map(r=>`<tr><td>${esc(thLab(r.h,r.t))}</td><td>${esc(hasN(r.hf)?r.hf:'—')}</td><td>${esc(hasN(r.tl)?r.tl:'—')}</td></tr>`).join('')}</tbody></table>`:''}${p.mo?`<p class="note" style="margin-top:8px">مجموع أخطاء ${esc(ymLabel(p.mo.ym))}: الحفظ ${esc(p.mo.H)} · التلاوة ${esc(p.mo.T)}</p>`:''}${p.weak?`<p style="margin-top:8px"><b>نقاط تحتاج إلى عناية:</b> ${esc(p.weak)}</p>`:''}</div>`}
-function myAud(){const a=S.role==='student'&&S.me&&S.me.aud;if(!a||!a.length)return'';
+function myAud(){const me=meOf(),a=me&&me.aud;if(!a||!a.length)return'';
  return`<div class="mywk"><h2>تسجيلات عرضكِ</h2><ul class="list">${a.map(r=>`<li class="item"><div><div class="nm">الخميس ${esc(dshort(r.d))}</div>${r.t?`<div class="sub">${esc(r.t)}</div>`:''}</div><div>${audLink(r.u,'▶ استماع')}</div></li>`).join('')}</ul><p class="note">يُشغَّل التسجيل هنا في الصفحة.</p></div>`}
 function vStudent(p){return myPos()+myAud()+myWk()+vStudentBoard(p)}
 function vStudentBoard(p){
@@ -968,6 +970,7 @@ document.addEventListener('click',e=>{
 });
 main.addEventListener('submit',e=>{if(e.target.id==='accF')addMember(e)});
 main.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='pvSid'){S.pvSid=t.value;render(true);return}
  if(t.id==='attDate'&&t.value){S.date=t.value;S.ym=ymOf(t.value);snap();render(true)}
  else if(t.id==='recFilter'){S.recSid=t.value;snap();render(true)}
  else if(t.id==='evSel'){S.evSid=t.value;snap();render(true)}
