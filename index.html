@@ -8,9 +8,9 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-v" content="2026-12-19.5">
+<meta name="app-v" content="2026-12-19.6">
 <script>/* التحديث الذاتي: تقارن المنصة نسختها بالنسخة المرفوعة، فتتحدّث وحدها عند الفتح، أو تعرض زر «تحديث الآن» إن كانت في منتصف عمل */
-(function(){var V="2026-12-19.5",K="mishkat.upd",t0=Date.now();window.mishkatVersion=V;
+(function(){var V="2026-12-19.6",K="mishkat.upd",t0=Date.now();window.mishkatVersion=V;
  try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).catch(function(){});if(window.caches&&caches.keys)caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})}).catch(function(){})}catch(e){}
  function busy(){var m=document.getElementById("ov");if(m&&m.classList.contains("open"))return true;var a=document.activeElement;return!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
  function go(nv){try{sessionStorage.setItem(K,nv)}catch(e){}location.replace(location.pathname+"?v="+encodeURIComponent(nv)+location.hash)}
@@ -147,7 +147,7 @@ tr.bad td{background:var(--abg)}
 .rank{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
 .rank:last-child{border:0}
 .md{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--line)}
-.md.r1{background:var(--gold);color:#1e1608}.md.r2{background:#b9c2c6;color:#1c2427}.md.r3{background:#c98a5a;color:#2a170a}
+.rank.top .nm{font-weight:700}.rank:not(.top) .md{width:28px;height:28px;font-size:13px;margin-inline:3px}.md.r1{background:var(--gold);color:#1e1608}.md.r2{background:#b9c2c6;color:#1c2427}.md.r3{background:#c98a5a;color:#2a170a}
 .rank .v{margin-inline-start:auto;font-weight:700}
 .ov{position:fixed;inset:0;background:rgba(5,15,14,.55);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
 .ov.open{display:flex}
@@ -966,24 +966,28 @@ function cardsDoc(list,ym){
  return`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>بطاقات التقييم ${ymLabel(ym)}</title><style>body{font:15px/1.6 Tahoma,Arial,sans-serif;color:#111;margin:20px}header{border-bottom:3px solid #0f3b37;margin-bottom:16px}h1{margin:0;font-size:22px;color:#0f3b37}section{border:1px solid #bbb;border-radius:10px;padding:14px;margin-bottom:18px;page-break-inside:avoid}h2{margin:0;font-size:20px}.m{color:#555;margin:2px 0 10px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:6px;text-align:center}th{background:#eef3f2;font-weight:600}.sig{margin-top:18px;color:#444}@media print{body{margin:0}}</style></head><body><header><h1>جمعية المشكاة الثقافية – قسم ${SEC[S.sec]}</h1><p>بطاقات التقييم الشهري · ${ymLabel(ym)}</p></header>${body}</body></html>`}
 
 /* honor */
+/* ترتيب كل الطالبات: الأعلى أولا، ومن تساوت قيمتها أخذت الرتبة نفسها، ومن لا قيمة لها في الآخر */
+function rankAll(L,val,tie){const a=L.map(o=>({o,v:val(o)})).sort((x,y)=>(x.v==null)-(y.v==null)||(y.v??0)-(x.v??0)||(tie?tie(y.o)-tie(x.o):0)||String(x.o.s.name).localeCompare(String(y.o.s.name),'ar'));
+ let r=0,prev;a.forEach((e,i)=>{if(e.v==null){e.rk=null;return}if(i===0||e.v!==prev)r=i+1;prev=e.v;e.rk=r});return a}
+const rkRow=(rk,nm,v)=>`<div class="rank${rk&&rk<=3?' top':''}"><span class="md${rk&&rk<=3?' r'+rk:''}">${rk||'–'}</span><span class="nm">${esc(nm)}</span><span class="v">${esc(v)}</span></div>`;
 function vHon(){
  const L=vis().map(s=>({s,x:st(s.id,S.ym)}));
- const top=(arr,f,v)=>arr.slice(0,3).map((o,i)=>`<div class="rank"><span class="md r${i+1}">${i+1}</span><span class="nm">${esc(o.s.name)}</span><span class="v">${v(o)}</span></div>`).join('')||'<p class="note">لا بيانات كافية بعد.</p>';
- const byRec=L.filter(o=>o.x.n).sort((a,b)=>b.x.n-a.x.n||b.x.pages-a.x.pages);
- const byAvg=L.filter(o=>o.x.avg!=null).sort((a,b)=>b.x.avg-a.x.avg);
- const bySc=L.filter(o=>o.x.sc!=null).sort((a,b)=>b.x.sc-a.x.sc||b.x.n-a.x.n);
+ const top=(arr,f,v)=>arr.map(e=>rkRow(e.rk,e.o.s.name,e.v==null?'—':v(e.o))).join('')||'<p class="note">لا طالبات بعد.</p>';
+ const byRec=rankAll(L,o=>o.x.n,o=>o.x.pages);
+ const byAvg=rankAll(L,o=>o.x.avg);
+ const bySc=rankAll(L,o=>o.x.sc,o=>o.x.n);
  const full=L.filter(o=>o.x.p&&!o.x.a&&!o.x.e);
  const warn=L.filter(o=>o.x.a>=ABS).sort((a,b)=>b.x.a-a.x.a);
  return`<p class="note">لوحة شرف ${ymLabel(S.ym)} · قسم ${SEC[S.sec]}. تتحدّث وحدها مع كل حضور أو عرض أو علامة تسجّلها، وتصل إلى صفحة الطالبات تلقائيا دون ضغط «نشر».</p><div class="honor" style="margin-top:12px">
  <div class="hb"><h3>الأكثر عرضا</h3>${top(byRec,0,o=>o.x.n+' عرض')}</div>
- ${bySc.length?`<div class="hb"><h3>الأعلى علامة في العروض</h3>${top(bySc,0,o=>fmt(o.x.sc)+' / 20')}</div>`:''}
+ ${bySc.some(e=>e.v!=null)?`<div class="hb"><h3>الأعلى علامة في العروض</h3>${top(bySc,0,o=>fmt(o.x.sc)+' / 20')}</div>`:''}
  <div class="hb"><h3>الأعلى معدلا</h3>${top(byAvg,0,o=>fmt(o.x.avg)+' / 20')}</div>
  <div class="hb"><h3>حضور كامل</h3>${full.length?full.map(o=>`<div class="rank"><span class="nm">${esc(o.s.name)}</span><span class="v">${o.x.p} حصة</span></div>`).join(''):'<p class="note">لا أحد بعد هذا الشهر.</p>'}</div>
  <div class="hb"><h3>تنبيهات الغياب</h3>${warn.length?warn.map(o=>`<div class="rank"><span class="nm">${esc(o.s.name)}${absBtn(o.s)}</span><span class="v" style="color:var(--a)">${o.x.a} غيابات</span></div>`).join(''):'<p class="note">لا طالبة تجاوزت '+ABS+' غيابات.</p>'}</div>
  </div><div class="bar" style="margin-top:14px"><button class="btn ghost sm" data-act="copyHon">نسخ لوحة الشرف</button></div>`}
 function honText(){const L=vis().map(s=>({s,x:st(s.id,S.ym)}));
- const r=L.filter(o=>o.x.n).sort((a,b)=>b.x.n-a.x.n).slice(0,3),g=L.filter(o=>o.x.avg!=null).sort((a,b)=>b.x.avg-a.x.avg).slice(0,3),f=L.filter(o=>o.x.p&&!o.x.a&&!o.x.e);
- return[`لوحة الشرف – ${ymLabel(S.ym)}`,'قسم '+SEC[S.sec]+' – جمعية المشكاة الثقافية','','الأكثر عرضا:',...r.map((o,i)=>`${i+1}. ${o.s.name} (${o.x.n} عرض)`),'','الأعلى معدلا:',...g.map((o,i)=>`${i+1}. ${o.s.name} (${fmt(o.x.avg)}/20)`),'','حضور كامل:',f.length?f.map(o=>o.s.name).join('، '):'—'].join('\n')}
+ const r=rankAll(L,o=>o.x.n,o=>o.x.pages).filter(e=>e.v),g=rankAll(L,o=>o.x.avg).filter(e=>e.v!=null),f=L.filter(o=>o.x.p&&!o.x.a&&!o.x.e);
+ return[`لوحة الشرف – ${ymLabel(S.ym)}`,'قسم '+SEC[S.sec]+' – جمعية المشكاة الثقافية','','الأكثر عرضا:',...r.map(e=>`${e.rk}. ${e.o.s.name} (${e.v} عرض)`),'','الأعلى معدلا:',...g.map(e=>`${e.rk}. ${e.o.s.name} (${fmt(e.v)}/20)`),'','حضور كامل:',f.length?f.map(o=>o.s.name).join('، '):'—'].join('\n')}
 
 /* students */
 function vSt(){
@@ -1019,9 +1023,9 @@ const pubName=s=>(s.pubName||(s.name||'').trim().split(/\s+/)[0]||'').trim();
 const r2=v=>Math.round(v*100)/100;
 function honOf(sec,ym){const L=sorted().filter(s=>secOf(s)===sec).map(s=>({s,x:st(s.id,ym)}));let p=0,t=0,n=0;L.forEach(o=>{p+=o.x.p;t+=o.x.p+o.x.a+o.x.e;n+=o.x.n});
  return{sec,ym,count:L.length,recN:n,rate:t?Math.round(p/t*100):null,
-  rec:L.filter(o=>o.x.n).sort((a,b)=>b.x.n-a.x.n||b.x.pages-a.x.pages).slice(0,3).map(o=>({nm:pubName(o.s),n:o.x.n})),
-  sc:L.filter(o=>o.x.sc!=null).sort((a,b)=>b.x.sc-a.x.sc||b.x.n-a.x.n).slice(0,3).map(o=>({nm:pubName(o.s),v:r2(o.x.sc)})),
-  avg:L.filter(o=>o.x.avg!=null).sort((a,b)=>b.x.avg-a.x.avg).slice(0,3).map(o=>({nm:pubName(o.s),v:r2(o.x.avg)})),
+  rec:rankAll(L,o=>o.x.n,o=>o.x.pages).map(e=>({nm:pubName(e.o.s),n:e.v,rk:e.rk})),
+  sc:rankAll(L,o=>o.x.sc,o=>o.x.n).map(e=>({nm:pubName(e.o.s),v:e.v==null?null:r2(e.v),rk:e.rk})),
+  avg:rankAll(L,o=>o.x.avg).map(e=>({nm:pubName(e.o.s),v:e.v==null?null:r2(e.v),rk:e.rk})),
   full:L.filter(o=>o.x.p&&!o.x.a&&!o.x.e).map(o=>pubName(o.s))}}
 /* شهر اللوحة: آخر شهر فيه حضور أو عرض لطالبات القسم */
 function honYm(sec){const ids=new Set(sorted().filter(s=>secOf(s)===sec).map(s=>s.id));let best='';
@@ -1059,11 +1063,11 @@ function vStudent(p){return myPos()+myAud()+myWk()+myMonths()+myRecs()+vStudentB
 function vStudentBoard(p){
  if(!p||!p.ym)return`<div class="empty"><h3>مرحبا بكنّ</h3><p class="note">${'لم يُنشر شيء في لوحة قسم '+SEC[S.sec]+' بعد.'}</p></div>`;
  const lab=/^\d{4}-\d{2}$/.test(p.ym)?ymLabel(p.ym):'';
- const rk=(arr,u)=>arr.length?arr.map((o,i)=>{const nm=typeof o==='string'?o:o.nm,v=typeof o==='string'?'':u==='n'?o.n+' عرض':hasN(o.v)?o.v+' / 20':'';return`<div class="rank"><span class="md r${i+1}">${i+1}</span><span class="nm">${esc(nm)}</span>${v?`<span class="v">${esc(v)}</span>`:''}</div>`}).join(''):'<p class="note">لا أحد بعد.</p>';
+ const rk=(arr,u)=>arr.length?arr.map((o,i)=>{const nm=typeof o==='string'?o:o.nm,r=typeof o==='string'?i+1:o.rk===undefined?i+1:o.rk,v=typeof o==='string'?'':u==='n'?(o.n?o.n+' عرض':'—'):hasN(o.v)?o.v+' / 20':'—';return rkRow(r,nm,v)}).join(''):'<p class="note">لا أحد بعد.</p>';
  return`${p.ann?`<div class="ann"><div class="nm" style="margin-bottom:4px">إعلان</div>${esc(p.ann)}</div>`:''}
  ${p.sched?`<h2>مواعيد الحصص</h2><div class="card pre">${esc(p.sched)}</div>`:''}
  <h2>قسم ${SEC[S.sec]} في ${esc(lab)}</h2><div class="kpi"><div><b>${esc(p.count)}</b><span>طالبة</span></div><div><b>${esc(p.recN)}</b><span>عرض هذا الشهر</span></div><div><b>${p.rate==null?'—':esc(p.rate)+'%'}</b><span>نسبة الحضور</span></div></div>
- <h2>لوحة الشرف</h2><div class="honor"><div class="hb"><h3>الأكثر عرضا</h3>${rk(p.rec||[],'n')}</div>${(p.sc||[]).length?`<div class="hb"><h3>الأعلى علامة في العروض</h3>${rk(p.sc,'v')}</div>`:''}<div class="hb"><h3>الأعلى معدلا</h3>${rk(p.avg||[],'v')}</div><div class="hb"><h3>حضور كامل</h3>${(p.full||[]).length?p.full.map(n=>`<div class="rank"><span class="nm">${esc(n)}</span></div>`).join(''):'<p class="note">لا أحد بعد هذا الشهر.</p>'}</div></div>
+ <h2>لوحة الشرف</h2><div class="honor"><div class="hb"><h3>الأكثر عرضا</h3>${rk(p.rec||[],'n')}</div>${(p.sc||[]).some(o=>hasN(o.v))?`<div class="hb"><h3>الأعلى علامة في العروض</h3>${rk(p.sc,'v')}</div>`:''}<div class="hb"><h3>الأعلى معدلا</h3>${rk(p.avg||[],'v')}</div><div class="hb"><h3>حضور كامل</h3>${(p.full||[]).length?p.full.map(n=>`<div class="rank"><span class="nm">${esc(n)}</span></div>`).join(''):'<p class="note">لا أحد بعد هذا الشهر.</p>'}</div></div>
  ${p.at?`<p class="note" style="margin-top:14px">آخر تحديث: ${esc(dshort(String(p.at).slice(0,10)))}</p>`:''}`}
 function vPub(){
  const p=pubOf(S.sec)||{};const d=S.pubDraft[S.sec]||(S.pubDraft[S.sec]={ann:p.ann||'',sched:p.sched||''});
