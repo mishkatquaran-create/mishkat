@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>منصة قسم الإجازة والتأهيل – جمعية المشكاة</title>
 <meta name="theme-color" content="#0b3b33">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="app-v" content="2026-12-19.4">
+<script>/* التحديث الذاتي: تقارن المنصة نسختها بالنسخة المرفوعة، فتتحدّث وحدها عند الفتح، أو تعرض زر «تحديث الآن» إن كانت في منتصف عمل */
+(function(){var V="2026-12-19.4",K="mishkat.upd",t0=Date.now();window.mishkatVersion=V;
+ try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).catch(function(){});if(window.caches&&caches.keys)caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})}).catch(function(){})}catch(e){}
+ function busy(){var m=document.getElementById("ov");if(m&&m.classList.contains("open"))return true;var a=document.activeElement;return!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
+ function go(nv){try{sessionStorage.setItem(K,nv)}catch(e){}location.replace(location.pathname+"?v="+encodeURIComponent(nv)+location.hash)}
+ function bar(nv){if(document.getElementById("updBar")||!document.body)return;var b=document.createElement("div");b.id="updBar";b.className="updbar";b.setAttribute("role","status");b.innerHTML='نسخة جديدة من المنصة جاهزة. <button type="button">تحديث الآن</button>';b.querySelector("button").onclick=function(){go(nv)};document.body.appendChild(b)}
+ function check(early){if(!window.fetch)return;fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="app-v" content="([^"]+)">/);if(!m||m[1]===V)return;var nv=m[1],tr=null;try{tr=sessionStorage.getItem(K)}catch(e){}
+  if(tr===nv||!early||busy())bar(nv);else go(nv)}).catch(function(){})}
+ window.addEventListener("load",function(){setTimeout(function(){check(Date.now()-t0<20000)},1500)});
+ document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")check(false)});
+ setInterval(function(){check(false)},1800000);})();</script>
 <script>(function(){var k="mishkat.theme",t=null;try{t=localStorage.getItem(k)}catch(e){}if(t!=="light"&&t!=="dark")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})()</script>
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -164,6 +179,7 @@ details.fs .grid{padding-bottom:12px}
 .midxo{position:relative;margin:8px 0;filter:drop-shadow(0 6px 16px rgba(0,0,0,.25))}.midxo img{width:100%;display:block;border-radius:8px}.mpg{position:absolute;top:21.4%;height:56.8%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(10,1fr);gap:2px;padding:3px;direction:rtl}.mpg.r{left:56.3%;width:25.7%}.mpg.l{left:18.3%;width:25.4%}
 .mc{display:inline-flex;align-items:center;justify-content:center;gap:2px;font-size:clamp(9px,2.3vw,13px);font-weight:700;border-radius:4px;color:#6b5a3a;background:rgba(255,255,255,.3);border:1px solid rgba(160,130,70,.35);line-height:1}.mc small{font-size:.75em;font-weight:600}.mc.d{background:linear-gradient(135deg,#fff0b8,#e9b440);color:#3b2a07;border-color:#b98a2a}.mc.c{background:#1f6f5c;color:#fff;border-color:#0b4033;animation:lpCur 2.4s ease-in-out infinite}.mleg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.mleg .mc{min-width:22px;height:20px;animation:none}
 .mush .gframe{filter:drop-shadow(0 0 8px #ffd36b);animation:lpGlow 3s ease-in-out infinite}
+.updbar{position:fixed;inset-inline:12px;bottom:12px;z-index:10000;background:linear-gradient(135deg,#0f4a3c,#0b3b33);color:#f6e7b4;border:1px solid #d6b25e;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.3);font-weight:600}.updbar button{background:#d6b25e;color:#0b2a24;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:40px}.verlab{text-align:center;font-size:11.5px;color:var(--muted);margin:18px 0 8px}
 .mushbtn{display:block;margin:0 auto;padding:0;border:0;background:none;cursor:pointer;max-width:100%}.mushbtn svg{max-width:100%;height:auto}.mushbtn:focus-visible{outline:3px solid var(--gold);border-radius:16px}
 @keyframes mRib{0%,100%{transform:rotate(0)}50%{transform:rotate(2.5deg)}}
 .midx{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;max-height:60vh;overflow:auto;margin:10px 0}.mi{border-radius:10px;padding:6px 8px;border:1px solid var(--line,rgba(127,127,127,.25));display:flex;flex-direction:column;gap:1px;font-size:12px;opacity:.6}.mi b{font-size:15px}.mi span{font-size:11.5px;line-height:1.3}.mi small{font-size:11px;color:var(--muted)}.mi.d{background:linear-gradient(135deg,#fff0b8,#f0c24e);color:#3b2a07;opacity:1;border-color:#c9a24a}.mi.d small{color:#5a4310}.mi.c{opacity:1;border:2px solid var(--p);background:var(--pbg)}
@@ -309,6 +325,7 @@ header .top{padding-inline-end:50px}
  <button data-tab="acc" role="tab">الوصول</button>
 </div></nav>
 <main><div class="wrap" id="main"><p class="note">جارٍ التحميل…</p></div></main>
+<p class="verlab" id="verLab"></p><script>try{document.getElementById("verLab").textContent="نسخة المنصة: "+(window.mishkatVersion||"")}catch(e){}</script>
 <div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 
