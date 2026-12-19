@@ -8,9 +8,9 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-v" content="2026-12-19.6">
+<meta name="app-v" content="2026-12-19.8">
 <script>/* التحديث الذاتي: تقارن المنصة نسختها بالنسخة المرفوعة، فتتحدّث وحدها عند الفتح، أو تعرض زر «تحديث الآن» إن كانت في منتصف عمل */
-(function(){var V="2026-12-19.6",K="mishkat.upd",t0=Date.now();window.mishkatVersion=V;
+(function(){var V="2026-12-19.8",K="mishkat.upd",t0=Date.now();window.mishkatVersion=V;
  try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).catch(function(){});if(window.caches&&caches.keys)caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})}).catch(function(){})}catch(e){}
  function busy(){var m=document.getElementById("ov");if(m&&m.classList.contains("open"))return true;var a=document.activeElement;return!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
  function go(nv){try{sessionStorage.setItem(K,nv)}catch(e){}location.replace(location.pathname+"?v="+encodeURIComponent(nv)+location.hash)}
@@ -147,6 +147,7 @@ tr.bad td{background:var(--abg)}
 .rank{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
 .rank:last-child{border:0}
 .md{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--line)}
+.gauto{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.gauto .avg{grid-column:1/-1}.ga{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}.ga .gl{font-size:13px;color:var(--muted)}.ga b{font-size:22px}.ga small{font-size:11.5px;color:var(--muted);line-height:1.4}.grules{margin:6px 0;padding-inline-start:18px}.grules li{margin:2px 0}
 .rank.top .nm{font-weight:700}.rank:not(.top) .md{width:28px;height:28px;font-size:13px;margin-inline:3px}.md.r1{background:var(--gold);color:#1e1608}.md.r2{background:#b9c2c6;color:#1c2427}.md.r3{background:#c98a5a;color:#2a170a}
 .rank .v{margin-inline-start:auto;font-weight:700}
 .ov{position:fixed;inset:0;background:rgba(5,15,14,.55);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
@@ -338,6 +339,9 @@ const DN=['الأحد','الإثنين','الثلاثاء','الأربعاء','�
 const SEC={ta:'التأهيل للإجازة',ij:'الإجازة'};
 const secOf=s=>s&&s.sec==='ij'?'ij':'ta';
 const K=['h','t','a','d'],KL=['الحفظ','التجويد','الأداء','الانضباط'];
+/* علامات الإجازة الشهرية كلها تلقائية من العروض والحضور وهدف الأسبوع */
+const KIJ=['h','t','j','d'],KLIJ=['الحفظ','الأحكام','الجمع','الانضباط'],MONTH_TH=8;
+const Kof=sec=>sec==='ij'?KIJ:K,KLof=sec=>sec==='ij'?KLIJ:KL;
 const GRADES=['ممتاز','جيد جدا','جيد','مقبول','يُعاد'];
 const TYPES=['حفظ جديد','مراجعة','تثبيت'];
 const RIW=['ورش (الأزرق)','ورش (الأصبهاني)','قالون'];
@@ -401,17 +405,32 @@ function thDone(x){return(x&&x.th||[]).filter(r=>!(+x.hizb&&+x.thumn)||thIdx(r.h
 function thShow(x){return(x&&x.th||[]).filter(r=>!(+x.hizb&&+x.thumn&&thIdx(r.h,r.t)>=thIdx(x.hizb,x.thumn))||MC.some(c=>thErrs(r,c[0]).length||(hasN(r[c[0]])&&+r[c[0]])))}
 function amt(x){return x&&x.th&&x.th.length?thDone(x).length:(+(x&&x.pages)||0)}
 const UNIT=sec=>sec==='ij'?'أثمان':'أوجه';
+/* الحفظ: 20 ناقص 4 عن كل خطأ حفظ في الثمن الواحد، والأحكام والجمع: 20 ناقص 2 عن كل خطأ في الثمن.
+   الانضباط: 10 للحضور، و5 لما عرضته من هدف كل أسبوع، و5 لتقدّمها في الحفظ خلال الشهر مقارنة بأهدافها (أو حزب كامل إن لم تُحدَّد) */
+function autoGr(sid,ym,r,p,a,e){const q=v=>Math.round(Math.max(0,Math.min(20,v))*4)/4,T=r.reduce((t,x)=>t+amt(x),0),den=Math.max(T,r.length),sum=k=>r.reduce((t,x)=>t+(+x[k]||0),0);
+ const g={},b={};if(r.length){const H=sum('misH'),Tt=sum('misT'),J=sum('misJ'),th=`في ${T} ${T===1?'ثمن':T===2?'ثمنين':T<=10?'أثمان':'ثمنا'}`;
+  const ew=(n,k)=>`أخطاء ${k}: ${n}`;
+  g.h=q(20-4*H/den);b.h=`${ew(H,'حفظ')} ${th}`;g.t=q(20-2*Tt/den);b.t=`${ew(Tt,'أحكام')} ${th}`;g.j=q(20-2*J/den);b.j=`${ew(J,'جمع')} ${th}`}
+ const P=[];
+ if(p+a+e)P.push(['الحضور',10*(p+.5*e)/(p+a+e),10]);
+ const wd=Object.keys(S.wk).filter(d=>d.startsWith(ym)&&d<=today()),ws=wd.map(d=>wkProg(sid,d)).filter(w=>w&&w.pct!=null);
+ if(ws.length)P.push(['الهدف',5*ws.reduce((t,w)=>t+w.pct,0)/ws.length/100,5]);
+ const end=lastPos(sid,monEnd(ym));if(end&&end.date>=ym+'-01'){const st0=lastPos(sid,addDays(ym+'-01',-1)),adv=st0&&mushT(st0)!=null&&mushT(end)!=null?mushT(end)-mushT(st0):T,goal=ws.reduce((t,w)=>t+(+w.pg||0),0)||MONTH_TH;
+  P.push(['التقدّم',5*Math.min(1,Math.max(0,adv)/goal),5]);b.adv=adv}
+ if(P.length){g.d=q(P.reduce((t,x)=>t+x[1],0)/P.reduce((t,x)=>t+x[2],0)*20);b.d=P.map(x=>`${x[0]} ${fmt(Math.round(x[1]*4)/4)}/${x[2]}`).join(' + ')}
+ return{g,b}}
 function st(sid,ym){let p=0,a=0,e=0;
  for(const d in S.att)if(d.startsWith(ym)){const v=(S.att[d]||{})[sid];if(v==='p')p++;else if(v==='a')a++;else if(v==='e')e++}
  const r=(S.rec[ym]||[]).filter(x=>x.sid===sid);
  const pages=r.reduce((t,x)=>t+amt(x),0);
  const mis=r.length?r.reduce((t,x)=>t+(+x.mis||0),0)/r.length:null;
- const g=(S.months[ym]?.g||{})[sid]||{};
- const vals=K.map(k=>g[k]).filter(v=>v!==''&&v!=null&&!isNaN(v)).map(Number);
+ const ij=secOf(byId(sid)||{})==='ij',KK=ij?KIJ:K,au=ij?autoGr(sid,ym,r,p,a,e):null;
+ const g=ij?au.g:((S.months[ym]?.g||{})[sid]||{});
+ const vals=KK.map(k=>g[k]).filter(v=>v!==''&&v!=null&&!isNaN(v)).map(Number);
  const avg=vals.length?vals.reduce((x,y)=>x+y,0)/vals.length:null;
  const rate=p+a+e?p/(p+a+e)*100:null;
  const scs=r.filter(x=>x.sc!==''&&x.sc!=null).map(x=>+x.sc),sc=scs.length?scs.reduce((a,b)=>a+b,0)/scs.length:null;
- return{p,a,e,n:r.length,pages,mis,avg,g,rate,r,sc}}
+ return{p,a,e,n:r.length,pages,mis,avg,g,rate,r,sc,K:KK,KL:ij?KLIJ:KL,auto:ij,gb:au?au.b:{}}}
 /* هدف الأسبوع: ما تعرضه الطالبة يوم الخميس d، والإنجاز من سجل العرض بين الخميس السابق وهذا الخميس */
 function wkProg(sid,d){const g=(S.wk[d]||{})[sid];if(!g||(!g.t&&!(+g.pg)))return null;const from=addDays(d,-6);let pages=0,n=0;
  for(const ym of new Set([ymOf(from),ymOf(d)]))for(const x of (S.rec[ym]||[]))if(x.sid===sid&&x.date>=from&&x.date<=d){n++;pages+=amt(x)}
@@ -686,11 +705,14 @@ function thTot(){thKeep();const rows=[...document.querySelectorAll('#rTh .throw[
  if(any){MC.forEach((c,i)=>{let n=0;for(const r of rows){const m=thCnt(r.dataset.k,c[0]);n+=m;const b=r.querySelector(`.thc[data-c="${c[0]}"]`);if(b)b.textContent=m}T[i].value=String(n)})}
  sugMis()}
 /* العلامة من 20: خطأ الحفظ ينقص نقطة، وخطأ الأحكام أو الجمع نصف نقطة */
-const scoreOf=(H,T,J)=>Math.max(0,20-(+H||0)-0.5*((+T||0)+(+J||0)));
+/* علامة الحصة: 20 ناقص 4 عن كل خطأ حفظ في الثمن، و2 عن كل خطأ أحكام أو جمع في الثمن، على الأثمان المعروضة فعلا */
+function scoreOf(H,T,J,n){n=Math.max(1,+n||1);return Math.round(Math.max(0,20-(4*(+H||0)+2*((+T||0)+(+J||0)))/n)*4)/4}
+const scoreOld=(H,T,J)=>Math.max(0,20-(+H||0)-0.5*((+T||0)+(+J||0)));
+const thRowsN=()=>document.querySelectorAll('#rTh .throw[data-k]').length;
 const scGrade=v=>v>=18?GRADES[0]:v>=16?GRADES[1]:v>=14?GRADES[2]:v>=10?GRADES[3]:GRADES[4];
 let scTouched=false;
 function sugMis(){const T=MC.map(c=>$('#'+c[1].replace('mis','rMis')));if(T.some(x=>!x))return;if(T.every(x=>x.value===''))return;
- const sc=scoreOf(T[0].value,T[1].value,T[2].value),si=$('#rScore');if(si&&!scTouched)si.value=String(sc);
+ const sc=scoreOf(T[0].value,T[1].value,T[2].value,thRowsN()),si=$('#rScore');if(si&&!scTouched)si.value=String(sc);
  $('#rGrade').value=si&&si.value!==''?scGrade(+si.value):scGrade(sc)}
 function thInit(e){thVals={};if(e&&e.th)for(const r of e.th){const o={};for(const c of MC){const L=thErrs(r,c[0]);o[c[0]+'t']=L.join('\n');if(!L.length&&hasN(r[c[0]])&&+r[c[0]])o[c[0]+'n']=String(r[c[0]])}thVals[r.h+'-'+r.t]=o}
  const FH=$('#rFH'),FT=$('#rFT');if(!FH)return;
@@ -840,7 +862,7 @@ function recList(){let h='';
   <div style="text-align:end"><span class="gr${gradeCls(x.grade)}">${esc(x.grade)}</span><div class="acts"><button class="lnk" data-act="editRec" data-id="${esc(x.id)}">تعديل</button><button class="lnk" data-act="delRec" data-id="${esc(x.id)}">حذف</button></div></div></li>`}
  return h+'</ul>'}
 let gradeTouched=false;
-function recFormInit(){if(!$('#recF'))return;gradeTouched=!!S.editRec;scTouched=!!(S.editRec&&hasN(S.editRec.sc)&&+S.editRec.sc!==scoreOf(S.editRec.misH,S.editRec.misT,S.editRec.misJ));
+function recFormInit(){if(!$('#recF'))return;gradeTouched=!!S.editRec;scTouched=!!(S.editRec&&hasN(S.editRec.sc)&&+S.editRec.sc!==scoreOld(S.editRec.misH,S.editRec.misT,S.editRec.misJ)&&+S.editRec.sc!==scoreOf(S.editRec.misH,S.editRec.misT,S.editRec.misJ,thDone(S.editRec).length));
  if($('#rScore'))$('#rScore').addEventListener('input',e=>{scTouched=e.target.value!=='';$('#rGrade').value=e.target.value!==''&&+e.target.value>=0&&+e.target.value<=20?scGrade(+e.target.value):''});
  $('#rGrade').addEventListener('change',()=>gradeTouched=true);
  if($('#rMis'))$('#rMis').addEventListener('input',e=>{if(!gradeTouched&&e.target.value!=='')$('#rGrade').value=sugGrade(e.target.value)});
@@ -858,7 +880,7 @@ function saveRec(ev){ev.preventDefault();if(!canWrite('rec'))return;
   for(const o of L){const k=o.h+'-'+o.t,v=thVals[k]||{},r={h:o.h,t:o.t};for(const c of MC){r[c[0]+'x']=splitErr(v[c[0]+'t']);r[c[0]]=String(thCnt(k,c[0]))}th.push(r)}
   const tv=MC.map(c=>$('#'+c[1].replace('mis','rMis')).value.trim());if(!tv.every(okN)){toast('الأخطاء أعداد صحيحة من 0 فما فوق');return}
   const [misH,misT,misJ]=tv;const scv=($('#rScore')||{value:''}).value.trim();if(scv!==''&&!(+scv>=0&&+scv<=20)){toast('العلامة رقم من 0 إلى 20');return}
-  pos={sc:scv===''?'':String(+scv),th,misH,misT,misJ,mis:tv.every(x=>x==='')?'':String(tv.reduce((a,x)=>a+(+x||0),0)),hizb,thumn,aya:$('#rAya').value.trim(),weak:[...document.querySelectorAll('#rWeak input:checked')].map(i=>i.value),weakTx:$('#rWeakTx').value.trim()}}
+  pos={sc:scv===''?'':String(+scv),scv:2,th,misH,misT,misJ,mis:tv.every(x=>x==='')?'':String(tv.reduce((a,x)=>a+(+x||0),0)),hizb,thumn,aya:$('#rAya').value.trim(),weak:[...document.querySelectorAll('#rWeak input:checked')].map(i=>i.value),weakTx:$('#rWeakTx').value.trim()}}
  const it={id:S.editRec?S.editRec.id:uid(),ts:S.editRec?S.editRec.ts:new Date().toISOString(),sid,date,riw:$('#rRiw').value,from:ij?(S.editRec?S.editRec.from||'':''):$('#rFrom').value.trim(),to:ij?(S.editRec?S.editRec.to||'':''):$('#rTo').value.trim(),pages:$('#rPages')?$('#rPages').value:'',mis:ij?'':$('#rMis').value,...pos,grade:ij?(pos.sc!==''&&pos.sc!=null?scGrade(+pos.sc):''):$('#rGrade').value,note:$('#rNote').value.trim(),aud:$('#rAud').value.trim()};
  if(it.aud&&!audOk(it.aud)){toast('ضع رابط ملف التسجيل نفسه من Google Drive، مثل https://drive.google.com/file/d/…');return}
  const nym=ymOf(date);
@@ -882,7 +904,11 @@ function saveWk(d){later('wk'+d,()=>{put('wk/'+d,{m:S.wk[d]||{}});syncMembers()}
 /* نسخة خاصة بكل طالبة في سجل دخولها، تقرؤها هي وحدها */
 /* مقارنة لا تتأثر بترتيب المفاتيح الذي يعيده Firestore */
 function stableStr(v){return JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(x[kk]!==undefined&&(o[kk]=x[kk]),o),{}):x)}
-function syncMembers(){later('sync',()=>{if(mode!=='db'||S.role!=='teacher'||!ALL_LOADED.every(k=>S.loaded[k]))return;syncPub();
+/* العروض القديمة التي كانت علامتها محسوبة بالطريقة السابقة تُعاد حسابا بالأثمان مرة واحدة، والعلامة التي كتبتها بيدك تبقى كما هي */
+function migrateScores(){for(const ym in S.rec){let ch=false;const L=(S.rec[ym]||[]).map(x=>{if(x.scv||!hasN(x.sc)||!x.th||!x.th.length)return x;const b=byId(x.sid);if(b&&secOf(b)!=='ij')return x;
+  if(+x.sc!==scoreOld(x.misH,x.misT,x.misJ))return{...x,scv:1};const v=scoreOf(x.misH,x.misT,x.misJ,thDone(x).length);ch=true;return{...x,sc:String(v),grade:scGrade(v),scv:2}});
+ if(ch||L.some((x,i)=>x!==S.rec[ym][i])){S.rec[ym]=L;put('rec/'+ym,{items:L})}}}
+function syncMembers(){later('sync',()=>{if(mode!=='db'||S.role!=='teacher'||!ALL_LOADED.every(k=>S.loaded[k]))return;migrateScores();syncPub();
  let n=0;for(const m of S.members){if(!m.sid||!byId(m.sid))continue;const w=wkCur(m.sid),ps=memPos(m.sid),au=memAud(m.sid),fu=memFull(m.sid),nw=stableStr([w,ps,au,fu]),od=stableStr([m.wk||{cur:null,prev:null},m.pos||null,m.aud||[],m.full||null]);
   if(nw===od&&!S.forceSync)continue;const {id,...rest}=m;const doc={...rest,wk:w,pos:ps,aud:au,full:fu,syncAt:new Date().toISOString(),appV:window.mishkatVersion||''};n++;put('members/'+id,doc)}
  const f=S.forceSync;S.forceSync=false;if(f)toast(n?`حُدّثت صفحات ${n} طالبات`:'لا طالبة مربوطة ببريدها بعد')},1200)}
@@ -892,7 +918,7 @@ function memFull(sid){if(!byId(sid))return null;
  for(const ym in S.months){const M=S.months[ym]||{};if((M.g||{})[sid]||(M.ev||{})[sid])yms.add(ym)}
  const months=[...yms].sort().reverse().slice(0,12).map(ym=>{const x=st(sid,ym),ev=((S.months[ym]||{}).ev||{})[sid]||{},m=misSum(x.r);
   return{ym,p:x.p,a:x.a,e:x.e,rate:x.rate==null?null:Math.round(x.rate),att:Object.keys(S.att).filter(d=>d.startsWith(ym)&&(S.att[d]||{})[sid]).sort().map(d=>({d,v:S.att[d][sid]})),
-   g:K.map(k=>{const v=x.g[k];return v===''||v==null?'':String(v)}),avg:x.avg==null?null:Math.round(x.avg*100)/100,n:x.n,pg:x.pages,sa:x.sc==null?null:Math.round(x.sc*100)/100,mH:m?m.H:null,mT:m?m.T:null,mJ:m?m.J:null,note:ev.note||'',rec:ev.rec||''}});
+   g:x.K.map(k=>{const v=x.g[k];return v===''||v==null?'':String(v)}),gl:x.KL,gb:x.auto?x.K.map(k=>x.gb[k]||''):null,avg:x.avg==null?null:Math.round(x.avg*100)/100,n:x.n,pg:x.pages,sa:x.sc==null?null:Math.round(x.sc*100)/100,mH:m?m.H:null,mT:m?m.T:null,mJ:m?m.J:null,note:ev.note||'',rec:ev.rec||''}});
  const recs=[];for(const ym in S.rec)for(const x of S.rec[ym]||[])if(x.sid===sid)recs.push(x);
  recs.sort((a,b)=>(b.date+(b.ts||'')).localeCompare(a.date+(a.ts||'')));
  return{months,recs:recs.slice(0,80).map(x=>({d:x.date,riw:x.riw||'',s:segTxt(x)||'',gr:x.grade||'',sc:x.sc??'',mis:x.mis??'',misH:x.misH??'',misT:x.misT??'',misJ:x.misJ??'',
@@ -902,7 +928,12 @@ function memPos(sid){const s=byId(sid);if(!s)return null;if(secOf(s)==='ij'){con
 
 /* grades */
 function vGr(){
- const m=mon(S.ym);let h=`<p class="note">علامات ${ymLabel(S.ym)} من 20. المعدل يُحسب وحده، وكل تغيير يُحفظ مباشرة.</p><div class="list" style="margin-top:12px">`;
+ const m=mon(S.ym);
+ if(S.sec==='ij'){let h=`<p class="note">علامات ${ymLabel(S.ym)} من 20، تُحسب كلها وحدها وتتغير بعد كل حصة:</p><ul class="note grules"><li><b>الحفظ:</b> 20 ناقص 4 عن كل خطأ حفظ في الثمن الواحد.</li><li><b>الأحكام والجمع:</b> 20 ناقص 2 عن كل خطأ في الثمن الواحد.</li><li><b>الانضباط:</b> 10 للحضور، و5 لما عرضته من هدف كل أسبوع، و5 لتقدّمها في الحفظ خلال الشهر مقارنة بأهدافها، أو بحزب كامل إن لم تحدّد لها أهدافا.</li><li><b>المعدل:</b> متوسط الأربع.</li></ul><p class="note">وعلامة كل حصة: 20 ناقص 4 عن كل خطأ حفظ في الثمن، و2 عن كل خطأ أحكام أو جمع في الثمن.</p><div class="list" style="margin-top:12px">`;
+  for(const s of vis()){const x=st(s.id,S.ym);
+   h+=`<div class="gcard"><div class="nm">${nameTag(s)}</div><div class="gauto">${x.K.map((k,i)=>{const v=x.g[k];return`<div class="ga"><span class="gl">${x.KL[i]}</span><b>${v==null||v===''?'—':esc(fmt(v))}</b><small>${esc(x.gb[k]||(k==='d'?'لا حضور مسجّل بعد':'لا عروض هذا الشهر'))}</small></div>`}).join('')}<div class="avg"><small>المعدل</small>${fmt(x.avg)}</div></div></div>`}
+  return h+'</div>'}
+ let h=`<p class="note">علامات ${ymLabel(S.ym)} من 20. المعدل يُحسب وحده، وكل تغيير يُحفظ مباشرة.</p><div class="list" style="margin-top:12px">`;
  for(const s of vis()){const g=m.g[s.id]||{},x=st(s.id,S.ym);
   h+=`<div class="gcard"><div class="nm">${nameTag(s)}</div><div class="gin" data-sid="${esc(s.id)}">${K.map((k,i)=>`<label class="f">${KL[i]}<input type="number" min="0" max="20" step="0.25" inputmode="decimal" data-k="${k}" id="g-${esc(s.id)}-${k}" value="${esc(g[k]??'')}"></label>`).join('')}<div class="avg" id="avg-${esc(s.id)}"><small>المعدل</small>${fmt(x.avg)}</div></div></div>`}
  return h+'</div>'}
@@ -920,7 +951,7 @@ function vEv(){
  h+=`<div class="ev" style="margin-top:14px"><div class="hd"><div class="org">التقرير الشهري · ${ymLabel(S.ym)}</div><h3>${esc(s.name)}</h3><div class="sub" style="color:#cfdcd8">قسم ${SEC[secOf(s)]}${s.level?' · الحفظ: '+esc(s.level):''}${s.taj?' · التجويد: '+esc(s.taj):''}</div></div><div class="bd">
  <div class="kpi"><div><b>${x.p}</b><span>حضور</span></div><div><b style="color:${x.a>=ABS?'var(--a)':'inherit'}">${x.a}</b><span>غياب${x.e?` (+${x.e} عذر)`:''}</span></div><div><b>${x.rate==null?'—':Math.round(x.rate)+'%'}</b><span>نسبة الحضور</span></div>
  <div><b>${x.n}</b><span>مرات العرض</span></div><div><b>${fmt(x.pages)}</b><span>${UNIT(secOf(s))} معروضة</span></div><div><b>${fmt(x.mis)}</b><span>متوسط الأخطاء</span></div></div>
- <div><div class="nm" style="margin-bottom:6px">العلامات من 20 · المعدل <span style="color:var(--gold)">${fmt(x.avg)}</span></div><div class="bars">${K.map((k,i)=>{const v=x.g[k];const ok=v!==''&&v!=null;return`<div class="brow"><span>${KL[i]}</span><div class="track"><i style="width:${ok?Math.max(0,Math.min(100,v/20*100)):0}%"></i></div><span class="num">${ok?esc(v):'—'}</span></div>`}).join('')}</div></div>
+ <div><div class="nm" style="margin-bottom:6px">العلامات من 20 · المعدل <span style="color:var(--gold)">${fmt(x.avg)}</span></div><div class="bars">${x.K.map((k,i)=>{const v=x.g[k];const ok=v!==''&&v!=null;return`<div class="brow"><span>${x.KL[i]}</span><div class="track"><i style="width:${ok?Math.max(0,Math.min(100,v/20*100)):0}%"></i></div><span class="num">${ok?esc(v):'—'}</span></div>`}).join('')}</div></div>
  ${repDetail(s,S.ym)}
  <label class="f">ملاحظات الأستاذ<textarea id="evNote" placeholder="ما لاحظته على الطالبة هذا الشهر">${esc(ev.note||'')}</textarea></label>
  <label class="f">التوصية<select id="evRec"><option value="">اختر توصية</option>${opts(RECS,ev.rec)}</select></label>
@@ -942,13 +973,13 @@ function repDetail(s,ym){const {att,rec,wks}=monthData(s,ym),ij=secOf(s)==='ij',
  ${gl.length?`<div><div class="nm" style="margin-bottom:6px">العرض الجماعي</div><table class="rtab"><thead><tr><th>التاريخ</th><th>وصل القسم إلى</th><th>التقييم</th></tr></thead><tbody>${gl.map(x=>`<tr><td>${dshort(x.d)}</td><td>${esc(posTxt(x))}</td><td>${esc(x.grade||'—')}</td></tr>`).join('')}</tbody></table></div>`:''}
  ${rec.length||ij?`<div><div class="nm" style="margin-bottom:6px">${ij?'العروض':'العروض الفردية'}</div>${rec.length?`<table class="rtab"><thead><tr><th>التاريخ</th><th>${ij?'وصلت إلى':'المقطع'}</th><th>${ij?'الأخطاء':'الأوجه'}</th><th>${ij?'التقييم':'الأخطاء'}</th><th>${ij?'نقاط الضعف':'التقدير'}</th></tr></thead><tbody>${rec.map(x=>ij?`<tr><td>${dshort(x.date)}</td><td>${esc(segTxt(x))}</td><td>${esc(misTxt(x)||'—')}</td><td>${esc(x.grade||'')}</td><td>${esc(weakTxt(x)||'—')}</td></tr>`:`<tr><td>${dshort(x.date)}</td><td>${esc(segTxt(x))}</td><td>${esc(x.pages||'—')}</td><td>${x.mis!==''&&x.mis!=null?esc(x.mis):'—'}</td><td>${esc(x.grade||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="note">لا عروض مسجلة هذا الشهر.</p>'}</div>`:''}`}
 function evText(s,ym){const x=st(s.id,ym),ev=(mon(ym).ev[s.id])||{};
- return [`التقرير الشهري – ${ymLabel(ym)}`,`الطالبة: ${s.name} (قسم ${SEC[secOf(s)]})`,`الحضور: ${x.p} · الغياب: ${x.a} · العذر: ${x.e}${x.rate!=null?` · النسبة ${Math.round(x.rate)}%`:''}`,`العرض: ${x.n} مرة · ${fmt(x.pages)} ${UNIT(secOf(s))} · متوسط الأخطاء ${fmt(x.mis)}`,...(()=>{const p=repPos(s,ym);return p?[`${p.t}: ${p.v} (${dshort(p.d)})`]:[]})(),...(()=>{if(secOf(s)!=='ij')return[];const w=[...new Set(monthData(s,ym).rec.flatMap(r=>[...(r.weak||[]),r.weakTx].filter(Boolean)))];return w.length?['نقاط الضعف هذا الشهر: '+w.join('، ')]:[]})(),...(()=>{const m=secOf(s)==='ij'&&misSum(monthData(s,ym).rec);const sc=st(s.id,ym).sc;return(m?[`أخطاء هذا الشهر: ${misLine(m)}`]:[]).concat(sc!=null?[`معدل علامات العروض: ${fmt(sc)}/20`]:[])})(),`العلامات: `+K.map((k,i)=>`${KL[i]} ${x.g[k]!==''&&x.g[k]!=null?x.g[k]:'—'}`).join('، ')+` · المعدل ${fmt(x.avg)}/20`,...(()=>{const w=monthData(s,ym).wks;return w.length?['أهداف الأسبوع:',...w.map(x=>`- الخميس ${dshort(x.d)}: ${x.t||''}${x.t?' · ':''}${wkLine(x)}`)]:[]})(),ev.note?`ملاحظات: ${ev.note}`:'',ev.rec?`التوصية: ${ev.rec}`:'','جمعية المشكاة الثقافية – قسم '+SEC[secOf(s)]].filter(Boolean).join('\n')}
+ return [`التقرير الشهري – ${ymLabel(ym)}`,`الطالبة: ${s.name} (قسم ${SEC[secOf(s)]})`,`الحضور: ${x.p} · الغياب: ${x.a} · العذر: ${x.e}${x.rate!=null?` · النسبة ${Math.round(x.rate)}%`:''}`,`العرض: ${x.n} مرة · ${fmt(x.pages)} ${UNIT(secOf(s))} · متوسط الأخطاء ${fmt(x.mis)}`,...(()=>{const p=repPos(s,ym);return p?[`${p.t}: ${p.v} (${dshort(p.d)})`]:[]})(),...(()=>{if(secOf(s)!=='ij')return[];const w=[...new Set(monthData(s,ym).rec.flatMap(r=>[...(r.weak||[]),r.weakTx].filter(Boolean)))];return w.length?['نقاط الضعف هذا الشهر: '+w.join('، ')]:[]})(),...(()=>{const m=secOf(s)==='ij'&&misSum(monthData(s,ym).rec);const sc=st(s.id,ym).sc;return(m?[`أخطاء هذا الشهر: ${misLine(m)}`]:[]).concat(sc!=null?[`معدل علامات العروض: ${fmt(sc)}/20`]:[])})(),`العلامات: `+x.K.map((k,i)=>`${x.KL[i]} ${x.g[k]!==''&&x.g[k]!=null?x.g[k]:'—'}`).join('، ')+` · المعدل ${fmt(x.avg)}/20`,...(()=>{const w=monthData(s,ym).wks;return w.length?['أهداف الأسبوع:',...w.map(x=>`- الخميس ${dshort(x.d)}: ${x.t||''}${x.t?' · ':''}${wkLine(x)}`)]:[]})(),ev.note?`ملاحظات: ${ev.note}`:'',ev.rec?`التوصية: ${ev.rec}`:'','جمعية المشكاة الثقافية – قسم '+SEC[secOf(s)]].filter(Boolean).join('\n')}
 function reportDoc(list,ym){
  const body=list.map(s=>{const x=st(s.id,ym),ev=(mon(ym).ev[s.id])||{},{att,rec,wks}=monthData(s,ym),gv=k=>x.g[k]!==''&&x.g[k]!=null?esc(x.g[k]):'—',ij=secOf(s)==='ij',ps=repPos(s,ym),gl=ij?[]:grpOf(secOf(s),ym);
   return`<section><h2>${esc(s.name)}</h2><p class="m">قسم ${SEC[secOf(s)]} · التقرير الشهري · ${ymLabel(ym)}</p>
   <table><tr><th>الحضور</th><td>${x.p}</td><th>الغياب</th><td>${x.a}</td><th>العذر</th><td>${x.e}</td><th>النسبة</th><td>${x.rate==null?'—':Math.round(x.rate)+'%'}</td></tr>
   <tr><th>مرات العرض</th><td>${x.n}</td><th>${ij?'الأثمان':'الأوجه'}</th><td>${fmt(x.pages)}</td><th>متوسط الأخطاء</th><td>${fmt(x.mis)}</td><th>المعدل /20</th><td><b>${fmt(x.avg)}</b></td></tr>
-  <tr>${K.map((k,i)=>`<th>${KL[i]}</th><td>${gv(k)}</td>`).join('')}</tr></table>
+  <tr>${x.K.map((k,i)=>`<th>${x.KL[i]}</th><td>${gv(k)}</td>`).join('')}</tr></table>
   <h3>الحضور في الحصص</h3><p>${att.length?att.map(o=>`${dshort(o.d)}: ${AL2[o.v]}`).join(' · '):'—'}</p>
   <h3>أهداف الأسبوع</h3>${wks.length?`<table><tr><th>الخميس</th><th>المطلوب</th><th>الإنجاز</th></tr>${wks.map(w=>`<tr><td>${dshort(w.d)}</td><td>${esc(w.t||'—')}</td><td>${esc(wkLine(w))}</td></tr>`).join('')}</table>`:'<p>—</p>'}
   ${ps?`<p><b>${ps.t}:</b> ${esc(ps.v)} (${dshort(ps.d)})</p>`:''}
@@ -961,7 +992,7 @@ function printDoc(html,fname){let w=null;try{w=window.open('','_blank')}catch(e)
  w.document.open();w.document.write(html);w.document.close();try{w.focus();setTimeout(()=>{try{w.print()}catch(e){}},500)}catch(e){}}
 function cardsDoc(list,ym){
  const body=list.map(s=>{const x=st(s.id,ym),ev=(mon(ym).ev[s.id])||{};
-  return`<section><h2>${esc(s.name)}</h2><p class="m">قسم ${SEC[secOf(s)]} · ${ymLabel(ym)}</p><table><tr><th>الحضور</th><td>${x.p}</td><th>الغياب</th><td>${x.a}</td><th>العذر</th><td>${x.e}</td></tr><tr><th>مرات العرض</th><td>${x.n}</td><th>${secOf(s)==='ij'?'الأثمان':'الأوجه'}</th><td>${fmt(x.pages)}</td><th>متوسط الأخطاء</th><td>${fmt(x.mis)}</td></tr><tr>${K.map((k,i)=>`<th>${KL[i]}</th><td>${x.g[k]!==''&&x.g[k]!=null?esc(x.g[k]):'—'}</td>`).slice(0,3).join('')}</tr><tr><th>${KL[3]}</th><td>${x.g.d!==''&&x.g.d!=null?esc(x.g.d):'—'}</td><th>المعدل /20</th><td colspan="3"><b>${fmt(x.avg)}</b></td></tr></table>
+  return`<section><h2>${esc(s.name)}</h2><p class="m">قسم ${SEC[secOf(s)]} · ${ymLabel(ym)}</p><table><tr><th>الحضور</th><td>${x.p}</td><th>الغياب</th><td>${x.a}</td><th>العذر</th><td>${x.e}</td></tr><tr><th>مرات العرض</th><td>${x.n}</td><th>${secOf(s)==='ij'?'الأثمان':'الأوجه'}</th><td>${fmt(x.pages)}</td><th>متوسط الأخطاء</th><td>${fmt(x.mis)}</td></tr><tr>${x.K.map((k,i)=>`<th>${x.KL[i]}</th><td>${x.g[k]!==''&&x.g[k]!=null?esc(x.g[k]):'—'}</td>`).slice(0,3).join('')}</tr><tr><th>${x.KL[3]}</th><td>${x.g.d!==''&&x.g.d!=null?esc(x.g.d):'—'}</td><th>المعدل /20</th><td colspan="3"><b>${fmt(x.avg)}</b></td></tr></table>
   <p><b>الهدف الأسبوعي:</b> ${esc(s.goal||'—')}</p><p><b>ملاحظات الأستاذ:</b> ${esc(ev.note||'—')}</p><p><b>التوصية:</b> ${esc(ev.rec||'—')}</p><p class="sig">توقيع الأستاذ: ....................</p></section>`}).join('');
  return`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>بطاقات التقييم ${ymLabel(ym)}</title><style>body{font:15px/1.6 Tahoma,Arial,sans-serif;color:#111;margin:20px}header{border-bottom:3px solid #0f3b37;margin-bottom:16px}h1{margin:0;font-size:22px;color:#0f3b37}section{border:1px solid #bbb;border-radius:10px;padding:14px;margin-bottom:18px;page-break-inside:avoid}h2{margin:0;font-size:20px}.m{color:#555;margin:2px 0 10px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:6px;text-align:center}th{background:#eef3f2;font-weight:600}.sig{margin-top:18px;color:#444}@media print{body{margin:0}}</style></head><body><header><h1>جمعية المشكاة الثقافية – قسم ${SEC[S.sec]}</h1><p>بطاقات التقييم الشهري · ${ymLabel(ym)}</p></header>${body}</body></html>`}
 
@@ -1051,7 +1082,7 @@ function myMonths(){const me=meOf(),M=me&&me.full&&me.full.months;if(!M||!M.leng
  return`<div class="mywk"><h2>حضوركِ وعلاماتكِ وملاحظات الأستاذ</h2>${M.map((m,i)=>`<details class="fs"${i?'':' open'}><summary>${esc(ymLabel(m.ym))}</summary>
  <div class="kpi" style="margin:6px 0 10px"><div><b>${m.p}</b><span>حضور</span></div><div><b>${m.a}</b><span>غياب</span></div><div><b>${m.e}</b><span>عذر</span></div><div><b>${m.rate==null?'—':m.rate+'%'}</b><span>نسبة الحضور</span></div><div><b>${m.n}</b><span>عروض</span></div>${m.sa!=null?`<div><b>${m.sa}</b><span>معدل العروض /20</span></div>`:''}${m.mH!=null?`<div><b>${m.mH} · ${m.mT} · ${m.mJ??0}</b><span>أخطاء: حفظ · أحكام · جمع</span></div>`:''}</div>
  ${m.att.length?`<div class="chipl" style="margin-bottom:10px">${m.att.map(a=>Array.isArray(a)?{d:a[0],v:a[1]}:a).map(({d,v})=>`<span class="${esc(v)}">${esc(dshort(d))}: ${esc(AL2[v]||'')}</span>`).join('')}</div>`:''}
- ${m.g.some(v=>v!=='')||m.avg!=null?`<table class="rtab"><thead><tr>${KL.map(l=>`<th>${l}</th>`).join('')}<th>المعدل /20</th></tr></thead><tbody><tr>${m.g.map(v=>`<td>${esc(v||'—')}</td>`).join('')}<td><b>${m.avg==null?'—':esc(m.avg)}</b></td></tr></tbody></table>`:''}
+ ${m.g.some(v=>v!=='')||m.avg!=null?`<table class="rtab"><thead><tr>${(m.gl||KL).map(l=>`<th>${l}</th>`).join('')}<th>المعدل /20</th></tr></thead><tbody><tr>${m.g.map(v=>`<td>${esc(v||'—')}</td>`).join('')}<td><b>${m.avg==null?'—':esc(m.avg)}</b></td></tr></tbody></table>`:''}
  ${m.note?`<p style="margin:10px 0 0"><b>ملاحظات الأستاذ:</b> ${esc(m.note)}</p>`:''}${m.rec?`<p style="margin:6px 0 0"><b>التوصية:</b> ${esc(m.rec)}</p>`:''}</details>`).join('')}</div>`}
 function myRecs(){const me=meOf(),R=me&&me.full&&me.full.recs;if(!R||!R.length)return'';
  return`<div class="mywk"><h2>سجل عروضكِ</h2><ul class="list">${R.map(r=>`<li class="item rec"><div><div class="nm">الخميس ${esc(dshort(r.d))}${r.riw?` <span class="sub">· ${esc(r.riw)}</span>`:''}</div>${r.s?`<div>${esc(r.s)}</div>`:''}
@@ -1146,7 +1177,7 @@ async function exportXlsx(){
   if(S.sec==='ij')sh.push(['أين وصلت',[['الطالبة','الحزب','الثمن','الآية','تاريخ آخر عرض','نقاط الضعف'],...L.map(s=>{const x=lastPos(s.id,monEnd(ym));return x?[s.name,x.hizb?+x.hizb:'',x.thumn?+x.thumn:'',x.aya||'',x.date,weakTxt(x)]:[s.name,'','','','','']})]]);
   else{const G=grpOf(S.sec,ym);if(G.length)sh.push(['العرض الجماعي',[['التاريخ','الحزب','الثمن','الآية','التقييم','ملاحظة'],...G.map(g=>[g.d,g.hizb?+g.hizb:'',g.thumn?+g.thumn:'',g.aya||'',g.grade||'',g.note||''])]])}
   sh.push(['هدف الأسبوع',[['الاسم',...thursOf(ym).flatMap(d=>['الخميس '+d.slice(8)+'/'+d.slice(5,7),'الإنجاز'])],...L.map(s=>[s.name,...thursOf(ym).flatMap(d=>{const w=wkProg(s.id,d);return w?[w.t||(w.pg?w.pg+' أوجه':''),wkLine(w)]:['','']})])]]);
-  sh.push(['العلامات',[['الاسم',...KL,'المعدل /20'],...L.map(s=>{const x=st(s.id,ym);return[s.name,...K.map(k=>x.g[k]===''||x.g[k]==null?'':+x.g[k]),x.avg==null?'':Math.round(x.avg*100)/100]})]]);
+  sh.push(['العلامات',[['الاسم',...KLof(S.sec),'المعدل /20'],...L.map(s=>{const x=st(s.id,ym);return[s.name,...Kof(S.sec).map(k=>x.g[k]===''||x.g[k]==null?'':+x.g[k]),x.avg==null?'':Math.round(x.avg*100)/100]})]]);
   sh.push(['التقييم',[['الاسم','القسم','الحضور','الغياب','العذر','مرات العرض',S.sec==='ij'?'الأثمان':'الأوجه','متوسط الأخطاء','المعدل','ملاحظات الأستاذ','التوصية'],...L.map(s=>{const x=st(s.id,ym),ev=mon(ym).ev[s.id]||{};return[s.name,SEC[secOf(s)],x.p,x.a,x.e,x.n,x.pages,x.mis==null?'':Math.round(x.mis*100)/100,x.avg==null?'':Math.round(x.avg*100)/100,ev.note||'',ev.rec||'']})]]);
   const wb=X.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
   for(const [n,rows] of sh){const ws=X.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map((_,i)=>({wch:i===0?22:12}));X.utils.book_append_sheet(wb,ws,n)}
