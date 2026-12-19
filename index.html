@@ -163,6 +163,8 @@ details.fs .grid{padding-bottom:12px}
 .lamp{display:block;margin:0 auto;color:var(--ink,currentColor)}.lampc{text-align:center}.lampbox{text-align:center;margin-bottom:10px}.lampcap{font-weight:700;color:var(--gold);margin-top:4px}.pos .posbig{font-size:22px;font-weight:700;color:var(--gold);margin:6px 0}.posl{background:var(--card);border-radius:12px;padding:8px 12px}.indiv{margin-top:18px}.indiv>summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}#rWeak{gap:8px 14px}
 .thtab{width:100%;border-collapse:collapse;margin-top:6px}.thtab th,.thtab td{padding:4px 6px;border-bottom:1px solid var(--line,#ddd);text-align:start;font-size:14px}.thtab input{width:72px;min-height:40px;text-align:center}.thtab .nm{font-weight:600}.mtot{display:flex;gap:10px;flex-wrap:wrap}.mtot span{background:var(--card);border-radius:10px;padding:6px 10px}
 .hm .kpi{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-bottom:12px}.hm td .sub{font-size:12.5px;color:var(--muted)}.hm .lnk{font-weight:700}.watch li{margin:6px 0}.hm table.stack td{vertical-align:middle}
+.audp{flex-basis:100%;width:100%;margin-top:8px}.audp iframe{display:block;width:100%;height:120px;border:0;border-radius:12px;background:#000}.audp .note{margin:4px 0 0;font-size:12.5px}
+.apl{background:linear-gradient(135deg,var(--g1),var(--g2));color:#f6e7b4;border:1px solid rgba(214,178,94,.45);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}.apr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.apb,.apr1{min-height:38px;min-width:42px;border-radius:10px;border:1px solid rgba(214,178,94,.45);background:rgba(255,255,255,.08);color:#f6e7b4;font-weight:700;cursor:pointer;padding:4px 8px}.apb.pp{min-width:52px;font-size:18px;background:#d6b25e;color:#0b2a24}.apr1.a,.apb.a{background:#d6b25e;color:#0b2a24}.aps{flex:1 1 140px;min-height:28px;padding:0;accent-color:#d6b25e;background:transparent;border:0}.apt{font-variant-numeric:tabular-nums;font-size:13px;min-width:88px;text-align:center}.apl .note{color:#e9d9a3}.apdl{margin-inline-start:auto;color:#f6e7b4;font-weight:700;text-decoration:none;border:1px solid rgba(214,178,94,.45);border-radius:10px;padding:6px 10px}
 .ck{display:flex;gap:14px;flex-wrap:wrap;padding:6px 0}.ck label{display:flex;gap:6px;align-items:center;min-height:40px}.ck input{width:20px;min-height:20px}
 .ann{background:var(--goldsoft);border-radius:16px;padding:14px 16px;white-space:pre-line}
 .pre{white-space:pre-line}
@@ -570,8 +572,42 @@ function thInit(e){thVals={};if(e&&e.th)for(const r of e.th)thVals[r.h+'-'+r.t]=
  [$('#rMisH'),$('#rMisT')].forEach(i=>i.addEventListener('input',sugMis));
  thRows()}
 const AUD_RE=/^https:\/\/(drive|docs)\.google\.com\/[^\s"'<>\\]+$/;
-const audOk=u=>!!u&&AUD_RE.test(u);
-const audLink=(u,t)=>audOk(u)?`<a class="lnk aud" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t||'▶ سماع التسجيل'}</a>`:'';
+function driveId(u){const m=String(u||'').match(/\/file\/d\/([\w-]{20,})/)||String(u||'').match(/[?&]id=([\w-]{20,})/);return m?m[1]:''}
+const audOk=u=>!!u&&AUD_RE.test(u)&&!!driveId(u);
+/* يُشغَّل التسجيل داخل الصفحة بمشغّل Google Drive المضمَّن */
+const audLink=(u,t)=>audOk(u)?`<button type="button" class="lnk aud" data-act="audPlay" data-id="${esc(driveId(u))}">${t||'▶ سماع التسجيل'}</button>`:'';
+function audToggle(btn,id){const li=btn.closest('li')||btn.parentElement;const old=li.querySelector('.audp');
+ document.querySelectorAll('.audp').forEach(p=>{const a=p.querySelector('audio');if(a)try{a.pause()}catch(e){}const b=p.parentElement.querySelector('[data-act=audPlay]');if(b&&b.dataset.t)b.textContent=b.dataset.t;p.remove()});
+ if(old)return;if(!/^[\w-]{20,}$/.test(id))return;
+ btn.dataset.t=btn.textContent;btn.textContent='■ إغلاق المشغّل';
+ const src='https://drive.google.com/uc?export=download&id='+id,RATES=[0.5,0.75,1,1.25,1.5,2];let rate=1;try{rate=+localStorage.getItem('mishkat.rate')||1}catch(e){}if(!RATES.includes(rate))rate=1;
+ const p=document.createElement('div');p.className='audp';
+ p.innerHTML=`<audio preload="metadata" src="${src}"></audio><div class="apl" dir="ltr">
+ <div class="apr"><button type="button" class="apb" data-k="b" aria-label="رجوع 10 ثوان">↺10</button><button type="button" class="apb pp" data-k="p" aria-label="تشغيل">▶</button><button type="button" class="apb" data-k="f" aria-label="تقديم 10 ثوان">10↻</button>
+ <input type="range" class="aps" min="0" max="0" step="0.1" value="0" aria-label="موضع التشغيل"><span class="apt">0:00 / 0:00</span></div>
+ <div class="apr" dir="rtl"><span class="note">السرعة:</span>${RATES.map(r=>`<button type="button" class="apr1${r===rate?' a':''}" data-r="${r}">${r}×</button>`).join('')}<button type="button" class="apb" data-k="l" aria-pressed="false" title="إعادة التشغيل تلقائيا">⟳ تكرار</button><a class="apdl" href="${src}" target="_blank" rel="noopener noreferrer" download>⬇ تحميل</a></div></div>
+ <p class="note apn">جارٍ تحميل التسجيل…</p>`;
+ li.appendChild(p);
+ const A=p.querySelector('audio'),pp=p.querySelector('.pp'),sk=p.querySelector('.aps'),tm=p.querySelector('.apt'),nt=p.querySelector('.apn');
+ const f=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+ const upd=()=>{if(isFinite(A.duration)){sk.max=A.duration;}if(!sk.dataset.drag)sk.value=A.currentTime||0;tm.textContent=f(A.currentTime)+' / '+(isFinite(A.duration)?f(A.duration):'0:00');pp.textContent=A.paused?'▶':'❚❚';pp.setAttribute('aria-label',A.paused?'تشغيل':'إيقاف مؤقت')};
+ A.playbackRate=rate;A.defaultPlaybackRate=rate;
+ ['timeupdate','loadedmetadata','play','pause','ended','durationchange'].forEach(ev=>A.addEventListener(ev,upd));
+ A.addEventListener('loadedmetadata',()=>{nt.textContent=''});
+ A.addEventListener('error',()=>{A.remove();p.querySelector('.apl').remove();
+  nt.innerHTML='لم يُسمح بتشغيل الملف مباشرة، فهذا مشغّل Drive المبسّط بلا تحكم في السرعة. يعمل المشغّل الكامل حين تكون مشاركة الملف في Drive «أي شخص لديه الرابط».';
+  const fr=document.createElement('iframe');fr.src='https://drive.google.com/file/d/'+id+'/preview';fr.title='تسجيل العرض';fr.allow='autoplay';p.insertBefore(fr,nt)});
+ sk.addEventListener('input',()=>{sk.dataset.drag=1;tm.textContent=f(sk.value)+' / '+(isFinite(A.duration)?f(A.duration):'0:00')});
+ sk.addEventListener('change',()=>{A.currentTime=+sk.value;delete sk.dataset.drag});
+ p.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.r){const r=+b.dataset.r;A.playbackRate=A.defaultPlaybackRate=r;try{localStorage.setItem('mishkat.rate',r)}catch(x){}p.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('a',x===b));return}
+  const k=b.dataset.k;
+  if(k==='p'){if(A.paused){const pr=A.play();if(pr&&pr.catch)pr.catch(()=>{})}else A.pause()}
+  else if(k==='b')A.currentTime=Math.max(0,(A.currentTime||0)-10);
+  else if(k==='f')A.currentTime=Math.min(isFinite(A.duration)?A.duration:1e9,(A.currentTime||0)+10);
+  else if(k==='l'){A.loop=!A.loop;b.setAttribute('aria-pressed',A.loop);b.classList.toggle('a',A.loop)}
+  upd()});
+ upd()}
 function memAud(sid){const o=[];for(const ym in S.rec)for(const x of S.rec[ym]||[])if(x.sid===sid&&audOk(x.aud))o.push({d:x.date,ts:x.ts||'',u:x.aud,t:segTxt(x)||''});
  return o.sort((a,b)=>(b.d+b.ts).localeCompare(a.d+a.ts)).slice(0,40).map(({ts,...r})=>r)}
 function vRec(){
@@ -594,7 +630,7 @@ function vRecInd(){
  <label class="f">مجموع أخطاء التلاوة<input id="rMisT" type="number" min="0" step="1" inputmode="numeric" value="${esc(e&&hasMis2(e)?e.misT??'':'')}"></label>`:`<label class="f">عدد الأخطاء<input id="rMis" type="number" min="0" step="1" inputmode="numeric" value="${esc(e?e.mis:'')}"></label>`}
  <label class="f">${S.sec==='ij'?'تقييم العرض':'التقدير'}<select id="rGrade">${opts(GRADES,e?e.grade:GRADES[0])}</select></label>
  ${S.sec==='ij'?weakBox(e):''}
- <label class="f" style="grid-column:1/-1">رابط تسجيل العرض من Google Drive<input id="rAud" type="url" inputmode="url" dir="ltr" value="${esc(e?e.aud||'':'')}" placeholder="https://drive.google.com/..."><span class="note">اختياري. شارك الملف في Drive مع بريد الطالبة حتى تستطيع سماعه.</span></label>
+ <label class="f" style="grid-column:1/-1">رابط تسجيل العرض من Google Drive<input id="rAud" type="url" inputmode="url" dir="ltr" value="${esc(e?e.aud||'':'')}" placeholder="https://drive.google.com/..."><span class="note">اختياري. انسخ رابط الملف نفسه من Drive، وشاركه مع بريد الطالبة، أو اجعله «أي شخص لديه الرابط» إن لم يشتغل لها.</span></label>
  <label class="f" style="grid-column:1/-1">ملاحظة<input id="rNote" value="${esc(e?e.note:'')}" placeholder="اختياري"></label>
  <div class="bar" style="grid-column:1/-1"><button class="btn gold" type="submit">${e?'حفظ التعديل':'تسجيل العرض'}</button>${e?'<button class="btn ghost" type="button" data-act="cancelRec">إلغاء</button>':''}<span class="note">التقدير يُقترح من عدد الأخطاء، ويمكنك تغييره.</span></div>
  </form></div>`;
@@ -628,7 +664,7 @@ function saveRec(ev){ev.preventDefault();if(!canWrite('rec'))return;
   const misH=$('#rMisH').value.trim(),misT=$('#rMisT').value.trim();if(!okN(misH)||!okN(misT)){toast('الأخطاء أعداد صحيحة من 0 فما فوق');return}
   pos={th,misH,misT,mis:misH===''&&misT===''?'':String((+misH||0)+(+misT||0)),hizb,thumn,aya:$('#rAya').value.trim(),weak:[...document.querySelectorAll('#rWeak input:checked')].map(i=>i.value),weakTx:$('#rWeakTx').value.trim()}}
  const it={id:S.editRec?S.editRec.id:uid(),ts:S.editRec?S.editRec.ts:new Date().toISOString(),sid,date,riw:$('#rRiw').value,from:ij?(S.editRec?S.editRec.from||'':''):$('#rFrom').value.trim(),to:ij?(S.editRec?S.editRec.to||'':''):$('#rTo').value.trim(),pages:$('#rPages').value,mis:ij?'':$('#rMis').value,...pos,grade:$('#rGrade').value,note:$('#rNote').value.trim(),aud:$('#rAud').value.trim()};
- if(it.aud&&!audOk(it.aud)){toast('ضع رابطا من Google Drive يبدأ بـ https://drive.google.com');return}
+ if(it.aud&&!audOk(it.aud)){toast('ضع رابط ملف التسجيل نفسه من Google Drive، مثل https://drive.google.com/file/d/…');return}
  const nym=ymOf(date);
  if(S.editRec){const oym=ymOf(S.editRec.date);S.rec[oym]=(S.rec[oym]||[]).filter(x=>x.id!==it.id);if(oym!==nym)put('rec/'+oym,{items:S.rec[oym]})}
  S.rec[nym]=[...(S.rec[nym]||[]),it];put('rec/'+nym,{items:S.rec[nym]});
@@ -778,7 +814,7 @@ function myWk(){if(S.role!=='student'||!S.me||!S.me.wk)return'';const {cur,prev}
 function myPos(){const p=S.role==='student'&&S.me&&S.me.pos;if(!p||!posTxt(p))return'';
  return`<div class="mywk">${!p.g&&lampDone(p)!=null?`<div class="lampbox">${lampSvg(p,110)}<div class="lampcap">${lampCap(p)}</div></div>`:''}<h2>${p.g?'وصل القسم في العرض الجماعي إلى':'وصلتِ في العرض إلى'}</h2><div class="big">${esc(posTxt(p))}</div><p class="note">الخميس ${esc(dshort(p.d))}${p.grade?' · التقييم: '+esc(p.grade):''}${hasMis2(p)?'':p.mis!==''&&p.mis!=null?' · الأخطاء: '+esc(p.mis):''}</p>${hasMis2(p)?`<div class="mtot"><span>أخطاء الحفظ: <b>${esc(hasN(p.misH)?p.misH:'—')}</b></span><span>أخطاء التلاوة: <b>${esc(hasN(p.misT)?p.misT:'—')}</b></span></div>`:''}${p.th&&p.th.length?`<table class="thtab"><thead><tr><th>الثمن</th><th>الحفظ</th><th>التلاوة</th></tr></thead><tbody>${p.th.map(r=>`<tr><td>${esc(thLab(r.h,r.t))}</td><td>${esc(hasN(r.hf)?r.hf:'—')}</td><td>${esc(hasN(r.tl)?r.tl:'—')}</td></tr>`).join('')}</tbody></table>`:''}${p.mo?`<p class="note" style="margin-top:8px">مجموع أخطاء ${esc(ymLabel(p.mo.ym))}: الحفظ ${esc(p.mo.H)} · التلاوة ${esc(p.mo.T)}</p>`:''}${p.weak?`<p style="margin-top:8px"><b>نقاط تحتاج إلى عناية:</b> ${esc(p.weak)}</p>`:''}</div>`}
 function myAud(){const a=S.role==='student'&&S.me&&S.me.aud;if(!a||!a.length)return'';
- return`<div class="mywk"><h2>تسجيلات عرضكِ</h2><ul class="list">${a.map(r=>`<li class="item"><div><div class="nm">الخميس ${esc(dshort(r.d))}</div>${r.t?`<div class="sub">${esc(r.t)}</div>`:''}</div><div>${audLink(r.u,'▶ استماع')}</div></li>`).join('')}</ul><p class="note">يفتح التسجيل في Google Drive. إن لم يفتح، فادخلي إلى Drive بالبريد نفسه الذي تدخلين به هنا.</p></div>`}
+ return`<div class="mywk"><h2>تسجيلات عرضكِ</h2><ul class="list">${a.map(r=>`<li class="item"><div><div class="nm">الخميس ${esc(dshort(r.d))}</div>${r.t?`<div class="sub">${esc(r.t)}</div>`:''}</div><div>${audLink(r.u,'▶ استماع')}</div></li>`).join('')}</ul><p class="note">يُشغَّل التسجيل هنا في الصفحة.</p></div>`}
 function vStudent(p){return myPos()+myAud()+myWk()+vStudentBoard(p)}
 function vStudentBoard(p){
  if(!p||!p.ym)return`<div class="empty"><h3>مرحبا بكنّ</h3><p class="note">${'لم يُنشر شيء في لوحة قسم '+SEC[S.sec]+' بعد.'}</p></div>`;
@@ -891,6 +927,7 @@ document.addEventListener('click',e=>{
  if(a==='close')closeModal();
   else if(a==='signIn')signIn();
   else if(a==='openChrome')location.href=chromeIntent();
+  else if(a==='audPlay')audToggle(b,id);
   else if(a==='copyLink')copy(siteLink(),'تم نسخ الرابط، الصقيه في '+(IS_IOS?'Safari':'Chrome'));
   else if(a==='homeGo'){S.tab=b.dataset.to||'ev';if(S.tab==='ev')S.evSid=id;if(S.tab==='rec'){S.recSid=id;S.editRec=null}snap();render(true);scrollTo({top:0})}
   else if(a==='reload')location.reload();
